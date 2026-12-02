@@ -1,0 +1,14 @@
+<section id="analyticsPreferences" hidden aria-labelledby="analyticsPreferencesTitle" class="analytics-preferences">
+  <h2 id="analyticsPreferencesTitle">流量分析選項</h2>
+  <p>你可以選擇讓 Google Analytics 記錄瀏覽事件，幫助我們了解網站使用情況。拒絕不影響預測、指南或回報功能。</p>
+  <p>此選項只管理流量分析。詳見<a href="/privacy">私隱政策</a>。</p>
+  <p id="analyticsPreferenceStatus" role="status" aria-live="polite"></p>
+  <div class="analytics-preferences-actions">
+    <button type="button" id="rejectAnalytics">拒絕流量分析</button>
+    <button type="button" id="acceptAnalytics">接受流量分析</button>
+    <button type="button" id="closeAnalyticsPreferences" hidden>關閉設定</button>
+  </div>
+</section>
+<noscript><p>JavaScript 未啟用，本站不會載入 Google Analytics。</p></noscript>
+<link rel="stylesheet" href="/static/analytics_preferences.css">
+<script defer src="/static/analytics_preferences.js" data-measurement-id="{{ 'G-4KLPHLD5EQ' if ANALYTICS_AVAILABLE|default(false) else '' }}"></script>

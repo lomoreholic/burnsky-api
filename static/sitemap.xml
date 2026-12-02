@@ -7,7 +7,7 @@
     <!-- 可索引內容頁；lastmod 只隨實際內容修改而更新 -->
     <url>
         <loc>https://burnsky-api.onrender.com/</loc>
-        <lastmod>2026-11-26</lastmod>
+        <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
     </url>
@@ -28,7 +28,7 @@
 
     <url>
         <loc>https://burnsky-api.onrender.com/photo-analysis</loc>
-        <lastmod>2026-11-03</lastmod>
+        <lastmod>2026-11-28</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.7</priority>
     </url>
@@ -84,14 +84,14 @@
 
     <url>
         <loc>https://burnsky-api.onrender.com/privacy</loc>
-        <lastmod>2026-11-03</lastmod>
+        <lastmod>2026-11-29</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.2</priority>
     </url>
 
     <url>
         <loc>https://burnsky-api.onrender.com/terms</loc>
-        <lastmod>2026-11-03</lastmod>
+        <lastmod>2026-11-29</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.2</priority>
     </url>

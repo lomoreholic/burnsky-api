@@ -186,7 +186,7 @@
         <main class="content-card">
             
             <div class="highlight">
-                <p><strong>最後更新：</strong>{{ SITE_LAST_UPDATED }}</p>
+                <p><strong>最後更新：</strong>2026-11-29</p>
                 <p><strong>生效日期：</strong>2024年1月1日</p>
             </div>
 
@@ -223,9 +223,11 @@
 
             <h3>4.2 照片上傳</h3>
             <ul>
-                <li>用戶上傳的照片僅用於改進預測算法</li>
+                <li>照片分析頁把圖片及評分傳到伺服器作本次分析；首頁相片驗證另會記錄案例資料，供預測對照、研究及模型改進</li>
                 <li>用戶保證擁有上傳照片的合法權利</li>
-                <li>上傳的照片不會公開展示或用於商業用途</li>
+                <li>公開照片案例 API 只提供數量統計，不展示個別案例的地點、備註、檔案路徑或分析特徵；實況回報及相關統計屬另一類功能，仍可能公開展示，請勿提交敏感資料</li>
+                <li>保存照片原檔與公開原檔是不同用途；目前網站不提供用戶原相公開相簿。若日後需公開展示原相，應另行取得相應授權</li>
+                <li>保存、公開範圍及刪除要求方式詳見<a href="/privacy">私隱政策</a>；首頁的額外驗證勾選不控制案例本身是否記錄</li>
                 <li>我們保留刪除不當照片的權利</li>
             </ul>
 
@@ -248,7 +250,7 @@
             <ul>
                 <li>本服務的設計、代碼、算法等均受知識產權保護</li>
                 <li>用戶不得未經授權複製、修改或分發本服務內容</li>
-                <li>用戶上傳的照片，用戶保留版權，但授予我們使用權</li>
+                <li>用戶保留上傳照片的版權，並允許本站按所使用功能進行必要的傳輸、分析，以及已說明的保存與預測研究；此許可不代表轉讓版權或無限制公開原相的授權</li>
             </ul>
 
             <h2>7. 隱私保護</h2>
@@ -272,7 +274,7 @@
                 {% endif %}
                 <li>GitHub：<a href="{{ GITHUB_REPO_URL }}" rel="noopener" target="_blank" style="color: #667eea; text-decoration: none;">提交 Issue / 建議</a></li>
                 <li>網站：<a href="/" style="color: #667eea; text-decoration: none;">BurnSky 燒天預測系統</a></li>
-                <li>更新日期：{{ SITE_LAST_UPDATED }}</li>
+                <li>更新日期：2026-11-29</li>
             </ul>
 
             <div class="highlight">

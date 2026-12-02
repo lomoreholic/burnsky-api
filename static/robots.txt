@@ -20,9 +20,9 @@ Allow: /static/
 Disallow: /admin/
 Disallow: /*.json$
 Disallow: /api/internal/
-Disallow: /api/
-Disallow: /predict
-Disallow: /predict/
+
+# 公開 API 供頁面渲染使用，允許抓取；回應以 X-Robots-Tag: noindex 避免索引
+# 不使用 /predict 前綴禁止規則，以免誤擋 /prediction-history
 
 # 測試/展示頁（預設不對外）
 Disallow: /ml-test

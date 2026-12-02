@@ -30,6 +30,7 @@ def configure_publishing(app):
     @app.after_request
     def indexing_headers(response):
         if (response.status_code >= 400 or request.path in UTILITY_PATHS
-                or request.path.startswith(('/api/', '/predict'))):
+                or request.path.startswith(('/api/', '/predict/'))
+                or request.path == '/predict'):
             response.headers['X-Robots-Tag'] = 'noindex'
         return response

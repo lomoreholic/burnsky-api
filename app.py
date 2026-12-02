@@ -42,6 +42,7 @@ from modules.warning_rules import calculate_warning_impact_advanced
 from modules.prediction_response import PredictionResponseBuilder
 from modules.prediction_presentation import HK_TIMEZONE, build_viewing_windows, get_condition_level
 from modules.publishing import configure_publishing
+from modules.photo_privacy import public_photo_case_summary
 
 # ========== 模塊化組件導入 ==========
 # 優先使用模塊化組件，如果不可用則使用內嵌函數
@@ -915,7 +916,7 @@ def analyze_burnsky_colors(pixels):
         'warm_ratio': warm_ratio,
         'saturation': saturation / 100.0,  # 標準化
         'contrast': max(0, warm_cool_contrast),
-        'intensity': min(1.0, warm_ratio * 2 + warm_cool_contrast * 0.5)  # 綜合強度
+        'intensity': max(0.0, min(1.0, warm_ratio * 2 + warm_cool_contrast * 0.5))  # 綜合強度
     }
 
 def analyze_cloud_variations(pixels):
@@ -2940,13 +2941,9 @@ def handle_photo_cases():
         })
     
     else:
-        patterns = analyze_photo_case_patterns()
         return jsonify({
             "status": "success",
-            "total_cases": len(BURNSKY_PHOTO_CASES),
-            "successful_cases": len(patterns.get("successful_conditions", [])),
-            "patterns": patterns,
-            "cases": BURNSKY_PHOTO_CASES
+            **public_photo_case_summary(BURNSKY_PHOTO_CASES)
         })
 
 @app.route('/api/analyze-photo', methods=['POST'])
@@ -3045,66 +3042,59 @@ def analyze_photo():
         # 色彩分析描述
         warm_ratio = color_data.get('warm_ratio', 0) * 100
         if warm_ratio > 40:
-            color_desc = f"天空呈現濃郁的橙紅色調（{warm_ratio:.1f}%），燒天效果極佳！"
+            color_desc = f"取樣區域的暖色像素比例較高（{warm_ratio:.1f}%），不代表已識別燒天。"
         elif warm_ratio > 20:
-            color_desc = f"天空有明顯的暖色調（{warm_ratio:.1f}%），屬於良好的燒天。"
+            color_desc = f"取樣區域有較明顯暖色（{warm_ratio:.1f}%），也可能受物件或後製影響。"
         elif warm_ratio > 10:
-            color_desc = f"天空出現輕微的橙黃色調（{warm_ratio:.1f}%），燒天效果一般。"
+            color_desc = f"取樣區域有部分暖色像素（{warm_ratio:.1f}%），請配合原相比較。"
         else:
-            color_desc = f"天空缺乏明顯的暖色調（{warm_ratio:.1f}%），非典型燒天場景。"
+            color_desc = f"取樣區域的暖色像素比例較低（{warm_ratio:.1f}%），不能據此排除燒天。"
         
         # 雲層分析描述
         variation = cloud_data.get('variation', 0) * 100
         if variation > 60:
-            cloud_desc = "雲層變化豐富，層次分明，具有強烈的視覺衝擊力。"
+            cloud_desc = "影像明暗變化較大；數值未區分雲層、建築及其他物件。"
         elif variation > 40:
-            cloud_desc = "雲層變化適中，呈現一定的層次感和紋理。"
+            cloud_desc = "影像有一定明暗變化，僅作紋理參考。"
         elif variation > 20:
-            cloud_desc = "雲層較為平淡，缺乏明顯的變化和層次。"
+            cloud_desc = "影像明暗變化偏低，可能受曝光或構圖影響。"
         else:
-            cloud_desc = "天空雲層單調，建議尋找更有變化的場景。"
+            cloud_desc = "影像明暗差異較少，不代表現場沒有雲層。"
         
         # 光影效果描述
         golden_ratio = lighting_data.get('golden_ratio', 0) * 100
         if golden_ratio > 60:
-            lighting_desc = f"光線條件極佳（{golden_ratio:.1f}%），處於黃金攝影時段。"
+            lighting_desc = f"色調規則指標較高（{golden_ratio:.1f}／100），未驗證拍攝時間或光線角度。"
         elif golden_ratio > 40:
-            lighting_desc = f"光線條件良好（{golden_ratio:.1f}%），適合拍攝燒天。"
+            lighting_desc = f"色調規則指標居中（{golden_ratio:.1f}／100），並非現場光線品質的量測。"
         elif golden_ratio > 20:
-            lighting_desc = f"光線條件一般（{golden_ratio:.1f}%），可以嘗試後期增強。"
+            lighting_desc = f"色調規則指標偏低（{golden_ratio:.1f}／100），請比較原相曝光及白平衡。"
         else:
-            lighting_desc = f"光線條件較差（{golden_ratio:.1f}%），建議選擇接近日出日落的時段。"
-        
-        # 整體評價
-        if ai_score >= 80:
-            overall = "這是一張極品燒天照片！色彩絢麗，雲層豐富，光影完美。值得分享和收藏。"
-        elif ai_score >= 65:
-            overall = "這是一張優質的燒天照片，各方面表現均衡，具有較高的觀賞價值。"
-        elif ai_score >= 50:
-            overall = "照片捕捉到了燒天的基本特徵，但仍有提升空間。"
-        elif ai_score >= 35:
-            overall = "照片具有一定的燒天元素，但整體效果不夠理想。"
-        else:
-            overall = "照片的燒天特徵不明顯，建議等待更好的天氣條件。"
+            lighting_desc = f"色調規則指標較低（{golden_ratio:.1f}／100），不能據此判斷拍攝時段。"
+
+        # 像素特徵規則未驗證天空、天氣、拍攝時段或構圖品質。
+        overall = (f"影像特徵參考指數 {ai_score:.1f}／100，僅反映現有色彩及明暗規則。"
+                   "室內暖光、建築及後製亦可能取得高分；此指數不判定是否燒天或照片優劣。")
         
         # 改進建議
         suggestions = []
         if warm_ratio < 20:
-            suggestions.append("等待日落前後30分鐘，此時天空暖色調最明顯")
+            suggestions.append("比較原相與現場顏色；不要為提高指數而增加暖色或飽和度")
         if variation < 40:
-            suggestions.append("尋找雲層更豐富的天空，高積雲和層積雲最佳")
+            suggestions.append("檢查曝光是否保留明暗細節；明暗變化不能直接識別雲種")
         if golden_ratio < 40:
-            suggestions.append("在日出後15分鐘或日落前30分鐘拍攝")
+            suggestions.append("拍攝時段應以實際時間及太陽位置確認，不能由此指標推斷")
         if color_data.get('saturation', 0) < 0.5:
-            suggestions.append("後期可適當提升飽和度和對比度")
+            suggestions.append("比較照片時維持相近白平衡與後製設定，避免把調色差異當成天氣差異")
         if not suggestions:
-            suggestions.append("照片品質已經很好，繼續保持！")
+            suggestions.append("請配合原相及現場觀察解讀；高分不代表專業評鑑或實況驗證")
         
         suggestions_text = " | ".join(suggestions)
         
         return jsonify({
             "success": True,
             "ai_score": round(ai_score, 1),
+            "score_type": "image_feature_index",
             "user_rating": user_rating,
             "photo_analysis": {
                 "color_analysis": color_desc,
@@ -3769,14 +3759,13 @@ def analyze_current_conditions():
     }
     
     is_similar, similarity_score = is_similar_to_successful_cases(current_conditions)
-    patterns = analyze_photo_case_patterns()
     
     return jsonify({
         "status": "success",
         "current_conditions": current_conditions,
         "is_similar_to_success": is_similar,
         "similarity_score": similarity_score,
-        "successful_patterns": patterns,
+        "successful_patterns": public_photo_case_summary(BURNSKY_PHOTO_CASES),
         "recommendation": "高燒天機會" if is_similar else "燒天機會一般"
     })
 

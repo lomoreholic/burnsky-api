@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
+from urllib.robotparser import RobotFileParser
 
 from flask import Flask, render_template
 import pytest
@@ -43,6 +44,7 @@ def publishing_app():
         app.add_url_rule(path, path, lambda name=template: render_template(name))
     for path in UTILITY_PATHS - TEMPLATES.keys():
         app.add_url_rule(path, path, lambda: 'Utility page')
+    app.add_url_rule('/prediction-history', 'history', lambda: 'History content')
     return app
 
 
@@ -71,8 +73,22 @@ def test_utility_and_error_responses_are_noindex(publishing_app, path):
 
 
 def test_editorial_pages_remain_indexable(publishing_app):
-    for path in AD_CONTENT_PATHS:
+    for path in AD_CONTENT_PATHS | {'/prediction-history'}:
         assert 'X-Robots-Tag' not in publishing_app.test_client().get(path).headers
+
+
+@pytest.mark.parametrize('path', TEMPLATES)
+def test_templates_require_analytics_choice(publishing_app, path):
+    html = publishing_app.test_client().get(path).get_data(as_text=True)
+    assert 'src="https://www.googletagmanager.com/' not in html
+    assert "gtag('config'" not in html
+    assert 'id="acceptAnalytics"' in html
+    assert 'id="rejectAnalytics"' in html
+    assert 'id="openAnalyticsPreferences"' in html
+    assert 'src="/static/analytics_preferences.js"' in html
+    enabled = path in {'/', '/photography-guide', '/best-locations', '/weather-terms',
+                       '/faq', '/how-it-works', '/contact', '/status'}
+    assert ('data-measurement-id="G-4KLPHLD5EQ"' in html) == enabled
 
 
 def test_sitemap_only_lists_existing_content_routes():
@@ -101,3 +117,38 @@ def test_homepage_structured_data_matches_service(publishing_app):
     types = {json.loads(block)['@type'] for block in blocks}
     assert 'WebApplication' in types
     assert types <= {'WebApplication', 'BreadcrumbList'}
+
+
+@pytest.mark.parametrize('agent', ['Googlebot', 'Mediapartners-Google'])
+@pytest.mark.parametrize('path', [
+    '/prediction-history', '/predict?type=sunset&advance_hours=3',
+    '/api/burnsky/history?days=30', '/api/webcam/locations',
+])
+def test_crawlers_can_read_content_and_public_rendering_data(agent, path):
+    robots = RobotFileParser()
+    robots.parse((ROOT / 'static/robots.txt').read_text(encoding='utf-8').splitlines())
+    assert robots.can_fetch(agent, f'https://burnsky-api.onrender.com{path}')
+
+
+@pytest.mark.parametrize('color', [(50, 70, 120), (240, 100, 30)])
+def test_photo_feature_index_stays_in_range_for_cool_and_warm_images(color):
+    # Isolate the actual pure functions from app startup and its live databases.
+    import base64
+    import io
+    import numpy as np
+    from PIL import Image
+
+    names = {'analyze_photo_quality', 'analyze_burnsky_colors',
+             'analyze_cloud_variations', 'analyze_lighting_quality',
+             'generate_photo_recommendation'}
+    tree = ast.parse((ROOT / 'app.py').read_text(encoding='utf-8'))
+    nodes = [node for node in tree.body
+             if isinstance(node, ast.FunctionDef) and node.name in names]
+    assert len(nodes) == len(names)
+    namespace = dict(np=np, Image=Image, io=io, base64=base64)
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), 'app.py', 'exec'), namespace)
+    image = io.BytesIO()
+    Image.new('RGB', (64, 64), color).save(image, format='PNG')
+    result = namespace['analyze_photo_quality'](image.getvalue())
+    assert 'error' not in result
+    assert 0 <= result['quality_score'] <= 10

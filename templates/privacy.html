@@ -147,60 +147,52 @@
         </header>
         <main class="article-content">
         
-        <h2>1. 資料收集</h2>
-        <p>BurnSky 燒天預測系統致力於保護您的個人私隱。我們僅收集為提供服務所必需的最少資料：</p>
-        <ul>
-            <li>訪問日誌（IP 地址、瀏覽器資訊、訪問時間）</li>
-            <li>您主動提供的查詢參數（如地點偏好）</li>
-            <li>系統使用統計數據（匿名化）</li>
-        </ul>
+        <p>本政策適用於 BurnSky 網站的瀏覽、照片分析及實況回報功能。你可以只瀏覽預測與指南，毋須上傳照片或提交評分。</p>
 
-        <h2>2. 資料使用</h2>
-        <p>我們收集的資料僅用於以下目的：</p>
+        <h2>1. 我們處理哪些資料</h2>
         <ul>
-            <li>提供準確的天氣預測服務</li>
-            <li>改善系統性能和用戶體驗</li>
-            <li>進行匿名化的統計分析</li>
-            <li>維護系統安全性</li>
+            <li><strong>網站連線：</strong>網站及託管服務處理 IP 地址、請求路徑、瀏覽器資訊、存取時間及錯誤日誌，用於提供服務、排錯及限制異常流量。</li>
+            <li><strong>照片分析頁：</strong>你選擇的圖片及主觀評分會傳到 BurnSky 伺服器進行影像分析並回傳結果。此分析流程本身不把圖片寫入照片儲存區，也不建立首頁的驗證案例。</li>
+            <li><strong>首頁相片驗證：</strong>伺服器分析圖片，並記錄提交時間、地點、評分、備註、影像分析特徵及相關天氣資料作案例研究與模型改進。即使沒有勾選「作為目前預測的實際驗證結果」，仍會建立案例；勾選後會額外連結預測與自報結果。</li>
+            <li><strong>文字評分及實況回報：</strong>會記錄提交的評分或結果、時間、地點及備註，按所用功能與預測紀錄連結，用於比較預測與實況。</li>
         </ul>
+        <p>這些資料可能包含個人資料，我們不把所有回報或使用紀錄統稱為「完全匿名」。請只提供概略拍攝地點，勿填寫住址、電話或其他敏感資料。</p>
 
-        <h2>3. 資料保護</h2>
-        <p>我們採用多層安全措施保護您的資料：</p>
-        <ul>
-            <li>所有數據傳輸均使用 HTTPS 加密</li>
-            <li>定期清理過期的訪問日誌</li>
-            <li>不會將個人資料出售或分享給第三方</li>
-            <li>遵循行業標準的資料保護實踐</li>
-        </ul>
+        <h2>2. 照片、公開資料與保存期限</h2>
+        <p>首頁相片驗證目前預設不保存照片原檔；如透過支援保存選項的上傳介面選擇保存，或服務啟用自動保存，原檔會另存於伺服器。原檔與分析特徵、評分及備註是不同的資料，沒有保存原檔不代表沒有記錄案例。</p>
+        <p><strong>公開範圍：</strong>公開照片案例 API 及其模式分析端點只提供案例數量及高評分數量，不回傳個別案例的識別碼、地點、備註、檔案路徑或分析特徵；這些資料仍可能保存於伺服器作研究。預測紀錄及實況驗證是另一類功能，仍會展示統計或部分回報，請留意各提交介面的提示。只上傳你有權使用的照片；照片原檔的保存選項不等於同意公開展示原檔。過往已經公開的資料可能已被第三方讀取或複製，收窄 API 並不能撤回那些副本。</p>
+        <p>圖片可能包含人像、車牌及 EXIF 等附加資訊。現有保存流程不保證移除這些資料；上傳前請自行裁切、遮蓋或移除不願提供的資訊。</p>
+        <p><strong>保存期限：</strong>已保存原檔的現有清理設定為 30 天，清理需在相關流程執行時才會發生，並非保證第 30 天即時刪除。案例、分析特徵、評分與備註目前沒有統一自動到期刪除機制，可能保留至維護者清理或處理刪除要求為止。託管日誌及第三方服務紀錄另受相關服務設定與政策影響。</p>
 
-        <h2>4. Cookie 與類似技術</h2>
-        <p>我們可能會使用 Cookie、Local Storage 或類似技術，以便：</p>
+        <h2>3. Cookie、瀏覽器儲存與第三方服務</h2>
         <ul>
-            <li>支援網站基本功能（例如載入效能最佳化）</li>
-            <li>統計匿名化的使用行為，以改善內容與體驗</li>
-            <li>顯示第三方廣告（如 Google AdSense）</li>
+            <li><strong>瀏覽器 Local Storage：</strong>用於保留收藏地點、已保留評估的識別碼及你的流量分析選擇。流量分析選擇最多記住 180 天，過期或儲存紀錄無效時預設不載入 Analytics。清除本站儲存空間會移除本機設定，但不會刪除伺服器上已提交的回報。</li>
+            <li><strong>Google Analytics：</strong>只有你接受「流量分析」後，相關頁面才載入 Analytics 以了解瀏覽及使用情況；拒絕不影響主要工具。Google 可處理 Cookie、線上識別碼、瀏覽器／裝置資訊及瀏覽事件；彙總報表不代表收集過程中的全部資料均完全匿名。你可以隨時在頁尾「流量分析設定」拒絕並撤回；已載入的頁面會停用分析並重新載入，本站亦會嘗試清除可存取的第一方 Analytics Cookie。這不會刪除 Google 已收到的資料，亦不保證清除所有 Cookie。</li>
+            <li><strong>Google AdSense：</strong>在啟用廣告的頁面，Google 及其他廣告供應商可能放置及讀取 Cookie，或以網路信標、IP 地址及識別碼處理廣告請求、衡量成效，並依適用設定提供個人化或非個人化廣告。廣告個人化可能參考你對本站及其他網站的瀏覽活動。</li>
+            <li><strong>託管及外部資源：</strong>網站由 Render 託管，部分頁面會直接載入外部程式庫或影像；相關供應商可接收提供連線所需的 IP 地址、瀏覽器資訊及請求資料，並可能在香港以外處理資料。</li>
         </ul>
-        <p>您可以在瀏覽器設定中清除或停用 Cookie；但停用後可能影響網站部分功能或廣告顯示。</p>
+        <p>因此，不能將本站的資料處理理解為「完全不涉及第三方」。上述服務按各自政策處理資料，本站亦不保證第三方紀錄與本站紀錄同時刪除。</p>
+        <ul>
+            <li><a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">Google 如何使用合作夥伴網站及應用程式的資料</a>、<a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Google 私隱政策</a></li>
+            <li><a href="https://adssettings.google.com/" rel="noopener" target="_blank">Google 廣告偏好設定</a>、<a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">Google Analytics 停用瀏覽器外掛程式</a></li>
+            <li><a href="https://render.com/privacy" rel="noopener" target="_blank">Render 私隱政策</a></li>
+        </ul>
+        <p>你可以在瀏覽器管理 Cookie 及網站儲存空間。管理廣告個人化不等於停用所有資料處理；瀏覽器選項亦不取代在適用情況下所需的事前同意。</p>
+        <p>本站的「流量分析設定」只管理 Analytics，不管理廣告、外部圖片或程式庫連線，也不是 Google 認證的廣告同意管理平台（CMP）。如啟用需要事前同意的廣告，仍須按適用地區及 Google 要求另外配置相應同意流程。</p>
 
-        <h2>5. 第三方服務（Analytics / AdSense）</h2>
-        <p>本網站可能使用以下第三方服務：</p>
-        <ul>
-            <li><strong>Google Analytics：</strong>用於了解匿名化的流量與使用行為。</li>
-            <li><strong>Google AdSense：</strong>用於投放廣告並維持網站營運。</li>
-        </ul>
-        <p>第三方供應商（包含 Google）可能會使用 Cookie 或類似技術投放廣告，或根據您對本網站與其他網站的瀏覽行為提供更相關的廣告。</p>
-        <ul>
-            <li>Google 廣告偏好設定：<a href="https://adssettings.google.com/" rel="noopener" target="_blank">https://adssettings.google.com/</a></li>
-            <li>Google 的合作夥伴名單與更多說明：<a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">https://policies.google.com/technologies/partner-sites</a></li>
-        </ul>
+        <h2>4. 資料安全與你的選擇</h2>
+        <p>正式網站使用 HTTPS 傳輸資料，但任何網絡服務都不能保證絕對安全。請勿在照片、地點或備註中提交不願公開的個人資料。你可以不使用上傳及回報功能；已公開資料亦可能已被第三方讀取或複製。</p>
+        <p>如需查詢、更正或要求刪除本站保存的資料，請聯絡維護者，提供案例／回報識別碼、約略提交時間及所用功能，以協助定位。本站目前沒有自助刪除功能；維護者需核實要求及資料範圍後處理，不能僅靠清除瀏覽器紀錄刪除伺服器資料。</p>
 
-        <h2>6. 聯絡我們</h2>
-        <p>如果您對此私隱政策有任何疑問，請聯絡我們：</p>
+        <h2>5. 聯絡及政策更新</h2>
         {% if CONTACT_EMAIL %}
-        <p><strong>電郵：</strong> {{ CONTACT_EMAIL }}</p>
+        <p>涉及私人資料的查詢請使用電郵：<a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>。</p>
+        {% else %}
+        <p>目前公開聯絡方式為 GitHub。涉及私人資料時，請先以不含個人資料的 Issue 要求維護者安排私下跟進方式，勿直接在公開 Issue 上載原相或身份資料。</p>
         {% endif %}
-        <p><strong>GitHub：</strong> <a href="{{ GITHUB_REPO_URL }}" rel="noopener" target="_blank">提交 Issue / 建議</a></p>
-        <p><strong>更新日期：</strong> {{ SITE_LAST_UPDATED }}</p>
+        <p><a href="{{ GITHUB_REPO_URL }}/issues" rel="noopener" target="_blank">聯絡專案維護者（GitHub Issues，公開）</a> · <a href="/contact">其他聯絡說明</a></p>
+        <p>功能及資料處理方式有變更時，本頁會相應更新。請以上述各功能的說明選擇是否提交資料。</p>
+        <p><strong>政策更新日期：</strong>2026-11-29</p>
         </main>
     </div>
 
