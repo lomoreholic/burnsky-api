@@ -86,8 +86,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="dns-prefetch" href="//fonts.googleapis.com">
     
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
     
     <style>
         * {
@@ -1439,7 +1437,7 @@
             <div>
                 <p class="home-eyebrow"><span class="brand-sun" aria-hidden="true"></span> BURNSKY <span>／ HONG KONG</span></p>
                 <h1>把握下一場燒天</h1>
-                <p class="home-subtitle">香港日出・日落條件與拍攝參考</p>
+                <p class="home-subtitle">出門前，一眼看清香港日出日落條件與拍攝建議。</p>
             </div>
             <div class="home-clock"><span class="home-clock-label">此刻・香港</span><div id="currentTime"></div></div>
         </header>
@@ -1498,10 +1496,7 @@
                     <a href="/webcam-analysis">查看天空實況 <span aria-hidden="true">↗</span></a>
                     <a href="/best-locations">揀拍攝地點 <span aria-hidden="true">↗</span></a>
                 </div>
-                <details class="plan-guidance">
-                    <summary>出發建議與使用限制</summary>
-                    <p id="viewingPlanAction">可先查看天空實況，或選好拍攝地點。</p>
-                </details>
+                <p id="viewingPlanAction" class="plan-guidance">可先查看天空實況，或選好拍攝地點。</p>
                 </div>
                 <div class="sky-scene" aria-hidden="true">
                     <span class="scene-orbit"></span><span class="scene-sun"></span>
@@ -1740,12 +1735,12 @@
                     <h2 id="verificationTitle" style="font-size:1.25rem;">提前 3 小時預測驗證</h2>
                     <p class="verification-intro">查看留底樣本、高分預測的自報實況及分類不符次數。</p>
                     <a class="verification-history-link" href="/prediction-history">預測紀錄與評分誤差 ↗</a>
-                    <details class="secondary-details"><summary>查看留底紀錄與實況回報</summary>
+                    <details class="secondary-details" id="verificationDetails"><summary>查看留底紀錄與實況回報</summary>
                     <p>系統會在日出／日落前約 3 小時自動保留香港區域預測（容許前後 5 分鐘）。服務須當時運作；錯過的預測不會事後補造。</p>
                     <p>強燒天：朝日出／日落方向見到明顯、成片的橙紅或粉紅雲彩。只有微弱色彩、沒有出現或視線受阻，請分別選擇「微弱／沒有」或「無法判斷」。</p>
                     <p>實況會公開顯示；地點只填公共地方名稱，毋須填地址或個人資料。每次留底只收一份自報，提交前請核對。</p>
                     <button type="button" class="refresh-btn" id="verificationRefresh">更新驗證紀錄</button>
-                    <p id="verificationStatus" role="status" aria-live="polite">正在讀取留底紀錄…</p>
+                    <p id="verificationStatus" role="status" aria-live="polite">展開後載入留底紀錄。</p>
                     <div id="verificationSummary"></div>
                     <div id="verificationRecords"></div>
                     <p style="font-size:.85rem; color:#555;">條件指數 ≥70 暫作高分門檻，未經校準。錯報指高分但自報微弱／沒有；漏報指低分但自報明顯燒天。統計涵蓋最近 200 次留底，下面只列最近 12 次紀錄。未回報及無法判斷不計入實況分母。地點及回報意願會影響樣本，不能當作全港準確率或發生機率。</p>
@@ -1769,6 +1764,7 @@
                 <section class="main-card" aria-labelledby="photo-upload-title" style="margin-top: 30px;">
                     <h2 id="photo-upload-title" style="color: #333; margin: 0 0 10px 0; font-size: 1.4rem;">相片驗證預測</h2>
                     <p style="margin: 0 0 20px; color: #666;">上傳剛拍攝的照片和您的實際評分，建立可追溯的預測驗證紀錄。</p>
+                    <details class="secondary-details" id="photoUploadDetails"><summary>上傳相片及查看私隱說明</summary>
                     <p id="photoUploadPrivacy" style="line-height: 1.7; color: #495057;">提交會傳送圖片到伺服器分析，並記錄地點、評分、備註及分析特徵作案例研究與模型改進；即使沒有勾選下方驗證選項，仍會記錄案例。公開照片案例 API 只提供數量統計，不展示個別案例資料。請勿提供人像、住址或其他敏感資料。目前預設不保存照片原檔；詳見<a href="/privacy">私隱政策及刪除要求方式</a>。</p>
                     <form id="photoUploadForm" enctype="multipart/form-data" aria-describedby="photoUploadPrivacy">
                         <div style="margin-bottom: 15px;">
@@ -1792,12 +1788,14 @@
                         <button type="submit" class="refresh-btn">分析並提交相片</button>
                     </form>
                     <div id="photoAnalysisResult" aria-live="polite"></div>
+                    </details>
                 </section>
 
                 <!-- 用戶反饋區域 -->
                 <section class="main-card" aria-labelledby="feedback-title" style="margin-top: 30px; background: #fff3cd; border-left: 4px solid #ffc107;" id="feedbackSection">
                     <h2 id="feedback-title" style="color: #856404; margin: 0 0 15px 0; font-size: 1.4rem;">📸 實際燒天如何？</h2>
                     <p style="margin: 0 0 20px 0; font-size: 1rem; color: #856404;">您的實況回報幫助我們比較預測與實際結果</p>
+                    <details class="secondary-details"><summary>分享實況及查看私隱說明</summary>
 
                     <div style="margin-bottom: 20px;">
                         <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #856404;">實際燒天評分 (0-100)：</label>
@@ -1830,6 +1828,7 @@
                     <div style="margin-top: 15px; padding: 12px; background: rgba(255, 255, 255, 0.7); border-radius: 8px; font-size: 0.9rem; color: #666; text-align: center;">
                         💡 您的反饋將用於比較預測與自報評分的差異，幫助改進預測算法
                     </div>
+                    </details>
                 </section>
 
 
@@ -1838,6 +1837,7 @@
 
         <section class="main-card" aria-labelledby="methodology-title" style="max-width: 900px; margin-top: 30px;">
             <h2 id="methodology-title" style="color: #333; margin: 0 0 14px; font-size: 1.5rem;">BurnSky 如何判讀燒天條件</h2>
+            <details class="secondary-details"><summary>了解資料來源、判讀方法及限制</summary>
             <p style="color: #555; line-height: 1.8; margin: 0 0 18px;">
                 燒天不是單靠「雲多或雲少」就能判斷的現象。日出和日落前後，陽光需穿過較長的大氣路徑；當中層至高層雲能反射或散射暖色光、近地面的能見度沒有被厚雲或降雨明顯遮蔽時，天空才較有機會出現紅、橙或粉色層次。本工具把這些可觀察的條件整理為每日的拍攝前判讀，協助攝影者決定是否值得提早到場。
             </p>
@@ -1862,11 +1862,12 @@
             <p style="margin: 0; color: #555; line-height: 1.8;">
                 想進一步準備行程，可閱讀 <a href="/photography-guide" style="color: #0066cc;">燒天攝影指南</a>、比較 <a href="/best-locations" style="color: #0066cc;">香港拍攝地點</a>，或在 <a href="/faq" style="color: #0066cc;">常見問題</a> 了解分數的使用方式。
             </p>
+            </details>
         </section>
         
         <!-- 詳細免責聲明 -->
         <div class="main-card" style="max-width: 800px;">
-            <h3 style="color: #495057; font-size: 1.1rem; margin-bottom: 15px; text-align: center;">📝 使用條款與免責聲明</h3>
+            <details class="secondary-details"><summary>使用條款與免責聲明</summary>
             <div style="color: #6c757d; font-size: 0.9rem; line-height: 1.6;">
                 <p style="text-align: center;"><strong>本燒天預測系統說明：</strong></p>
                 <ul style="padding-left: 20px; margin: 10px 0; text-align: left;">
@@ -1886,11 +1887,14 @@
                     <a href="/terms" style="color: #868e96; text-decoration: none; margin: 0 5px;">使用條款</a>
                 </p>
             </div>
+            </details>
         </div>
     </div>
 
     <script src="{{ url_for('static', filename='prediction_presentation.js') }}"></script>
     <script src="{{ url_for('static', filename='factor_presentation.js') }}"></script>
+    <script src="{{ url_for('static', filename='home_requests.js') }}"></script>
+    <script src="{{ url_for('static', filename='webcam_presentation.js') }}"></script>
     <script defer src="{{ url_for('static', filename='prediction_comparison.js') }}"></script>
     <script defer src="{{ url_for('static', filename='forecast_verification.js') }}"></script>
     <script>
@@ -1941,6 +1945,7 @@
         let lastSuccessfulPrediction = null;
         let predictionSelectionChanged = false;
         let latestLocationRequest = 0;
+        let secondaryContentStarted = false;
         
         /**
          * 🔥 更新燒天進度條
@@ -2042,8 +2047,8 @@
             try {
                 const data = await APIUtils.fetchAPI('/api/webcam/current');
                 
-                if (!data.webcam_data || Object.keys(data.webcam_data).length === 0) {
-                    container.innerHTML = '<div style="text-align: center; padding: 20px; color: rgba(255,255,255,0.6); font-size: 0.85rem;">暫無攝影機資料</div>';
+                if (!WebcamPresentation.summary(data).available) {
+                    container.innerHTML = '<div style="text-align: center; padding: 20px; color: rgba(255,255,255,0.8); font-size: 0.85rem;">暫時未能取得攝影機資料，請稍後重試。<br><a href="/webcam-analysis" style="color: #74b9ff;">前往完整頁面 →</a></div>';
                     return;
                 }
                 
@@ -2068,15 +2073,15 @@
                 for (const webcam of sortedWebcams) {
                     const imgUrl = getHkoImageUrl(webcam.id);
                     const analysis = webcam.analysis || {};
-                    const score = analysis.sunset_potential || 0;
+                    const assessment = WebcamPresentation.assessment(analysis);
+                    const score = assessment.score;
                     const name = webcam.name || webcam.id;
-                    const isNightObservation = analysis.time_period === 'night';
                     
                     // 評分顏色
                     let badgeColor = '#74b9ff';
-                    if (score >= 7) badgeColor = '#ff6b6b';
-                    else if (score >= 5) badgeColor = '#fd9644';
-                    else if (score >= 3) badgeColor = '#feca57';
+                    if (score !== null && score >= 70) badgeColor = '#ff6b6b';
+                    else if (score !== null && score >= 50) badgeColor = '#fd9644';
+                    else if (score !== null && score >= 30) badgeColor = '#feca57';
                     
                     html += `
                         <a href="/webcam-analysis" class="webcam-preview-card" style="text-decoration: none;">
@@ -2088,8 +2093,8 @@
                             <div class="webcam-preview-info">
                                 <div class="webcam-preview-name">${name}</div>
                                 <div class="webcam-preview-score">
-                                    ${isNightObservation ? '夜間天空觀測' : '燒天潛力'}
-                                    <span class="webcam-score-badge" style="background: ${badgeColor}; color: white;">${isNightObservation ? '不評分' : score.toFixed(1)}</span>
+                                    ${score === null ? assessment.label : '燒天潛力'}
+                                    ${score === null ? '' : `<span class="webcam-score-badge" style="background: ${badgeColor}; color: white;">${score.toFixed(1)}</span>`}
                                 </div>
                             </div>
                         </a>
@@ -2359,39 +2364,11 @@
             
             // 統一的API請求處理
             async fetchAPI(url, options = {}) {
-                const { timeoutMs = 20000, ...fetchOptions } = options;
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-                const defaultOptions = {
-                    cache: 'no-cache',
-                    headers: {
-                        'Cache-Control': 'no-cache, no-store, must-revalidate',
-                        'Pragma': 'no-cache',
-                        'Expires': '0'
-                    }
-                };
-                
                 try {
-                    const response = await fetch(url, { ...defaultOptions, ...fetchOptions, signal: controller.signal });
-                    
-                    if (!response.ok) {
-                        const body = await response.json().catch(() => null);
-                        if (body?.error === 'insufficient_prediction_data') {
-                            const error = new Error(body.message);
-                            error.predictionReason = body.message;
-                            throw error;
-                        }
-                        throw new Error(body?.message || (response.status === 413
-                            ? '照片太大，請縮小圖片後重試。'
-                            : `HTTP ${response.status}: ${response.statusText}`));
-                    }
-                    
-                    return await response.json();
+                    return await BurnSkyRequests.fetchJSON(url, options);
                 } catch (error) {
                     console.error(`API請求失敗 (${url}):`, error);
                     throw error;
-                } finally {
-                    clearTimeout(timeoutId);
                 }
             },
             
@@ -2497,7 +2474,7 @@
             sunTimesLoading = true;
             updateViewingPlan();
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 5000);
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
             try {
                 const response = await fetch('/api/sun-times', { signal: controller.signal });
                 if (response.ok) {
@@ -2549,7 +2526,7 @@
             retry.hidden = state !== 'error';
             document.getElementById('burnskyProgress').setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
             if (state === 'loading') {
-                message.textContent = `正在取得${selection}（最多等候20秒）。${previousLabel || '你可以先查看天空實況及拍攝地點。'}`;
+                message.textContent = `正在取得${selection}，服務忙碌時可能需要多一點時間。${previousLabel || '你可以先查看天空實況及拍攝地點。'}`;
             } else if (state === 'error') {
                 message.textContent = `暫時未能取得${selection}。${reason ? `原因：${reason}` : '可能是連線中斷或服務忙碌。'}${previousLabel || '目前沒有可用評估；請稍後重試，或先查看天空實況。'}`;
                 if (!previous) document.getElementById('progressLevelBadge').textContent = '尚未取得評估';
@@ -2675,15 +2652,20 @@
                 if (typeof window !== 'undefined' && window.BurnSkyComparison) window.BurnSkyComparison.setPrediction(data);
                 setPredictionStatus('success', selection);
                 
-                // 攝影機實況會在用戶接近該區塊時才載入，避免阻塞首屏。
-                scheduleWebcamPreview();
                 return true;
                 
             } catch (error) {
                 if (requestId !== latestPredictionRequest) return;
                 console.error('❌ 載入預測數據失敗:', error);
                 setPredictionStatus('error', selection, error.predictionReason);
+                if (!lastSuccessfulPrediction) loadLocationRecommendations(predictionType);
                 return false;
+            } finally {
+                if (requestId === latestPredictionRequest && !secondaryContentStarted) {
+                    secondaryContentStarted = true;
+                    scheduleWebcamPreview();
+                    loadPhotoCasesCount();
+                }
             }
         }
 
@@ -2967,30 +2949,6 @@
             }
         }
 
-        // 縮放照片上傳區塊
-        function togglePhotoUploadSection() {
-            const content = document.getElementById('photoUploadContent');
-            const icon = document.getElementById('photoUploadToggleIcon');
-            
-            if (content.style.display === 'none' || content.style.display === '') {
-                // 收起狀態 -> 展開
-                content.style.display = 'block';
-                icon.style.transform = 'rotate(180deg)';
-                icon.textContent = '🔼';
-                
-                // 儲存用戶偏好
-                localStorage.setItem('photoUploadExpanded', 'true');
-            } else {
-                // 展開狀態 -> 收起
-                content.style.display = 'none';
-                icon.style.transform = 'rotate(0deg)';
-                icon.textContent = '🔽';
-                
-                // 儲存用戶偏好
-                localStorage.setItem('photoUploadExpanded', 'false');
-            }
-        }
-
         // 更新評分顯示
         function updateRatingDisplay(value) {
             const display = document.getElementById('ratingDisplay');
@@ -3008,10 +2966,11 @@
                 photoForm.addEventListener('submit', handlePhotoUpload);
             }
 
-            // 載入用戶偏好
-            if (localStorage.getItem('photoUploadExpanded') === 'true') {
-                togglePhotoUploadSection();
-            }
+            const photoDetails = document.getElementById('photoUploadDetails');
+            photoDetails.open = localStorage.getItem('photoUploadExpanded') === 'true';
+            photoDetails.addEventListener('toggle', () => {
+                localStorage.setItem('photoUploadExpanded', String(photoDetails.open));
+            });
 
         });
 
@@ -3598,175 +3557,6 @@
             }
         }
 
-        // (舊警告分析函數已刪除 - 已重構為燒天歷史分析)
-
-        // 警告圖表變量
-        let timelineChart = null;
-        let categoryChart = null;
-
-        // 載入警告圖表
-        async function loadWarningCharts() {
-            try {
-                // 載入時間軸圖表
-                await loadTimelineChart();
-                // 載入類別分布圖表  
-                await loadCategoryChart();
-            } catch (error) {
-                console.error('載入警告圖表失敗:', error);
-            }
-        }
-
-        // 載入時間軸圖表
-        async function loadTimelineChart() {
-            try {
-                const response = await fetch('/api/warnings/timeline-simple');
-                const data = await response.json();
-                
-                const ctx = document.getElementById('timelineChartCanvas');
-                if (!ctx) return;
-                
-                // 銷毀現有圖表
-                if (timelineChart) {
-                    timelineChart.destroy();
-                }
-                
-                timelineChart = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: data.labels,
-                        datasets: [{
-                            label: '警告次數',
-                            data: data.data,
-                            borderColor: '#667eea',
-                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
-                            borderWidth: 3,
-                            fill: true,
-                            tension: 0.4,
-                            pointBackgroundColor: '#667eea',
-                            pointBorderColor: '#fff',
-                            pointBorderWidth: 2,
-                            pointRadius: 6,
-                            pointHoverRadius: 8
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                display: false
-                            },
-                            tooltip: {
-                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                                titleColor: '#fff',
-                                bodyColor: '#fff',
-                                borderColor: '#667eea',
-                                borderWidth: 1,
-                                cornerRadius: 8,
-                                displayColors: false
-                            }
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                grid: {
-                                    color: 'rgba(0, 0, 0, 0.1)'
-                                },
-                                ticks: {
-                                    color: '#666'
-                                }
-                            },
-                            x: {
-                                grid: {
-                                    color: 'rgba(0, 0, 0, 0.1)'
-                                },
-                                ticks: {
-                                    color: '#666'
-                                }
-                            }
-                        }
-                    }
-                });
-            } catch (error) {
-                console.error('❌ 載入時間軸圖表失敗:', error);
-                APIUtils.showToast('時間軸圖表載入失敗', 'warning', 3000);
-                document.getElementById('warningTimelineChart').innerHTML = '<div style="text-align: center; color: #999; padding: 50px;">載入失敗，請稍後重試</div>';
-            }
-        }
-
-        // 載入類別分布圖表
-        async function loadCategoryChart() {
-            try {
-                const data = await APIUtils.fetchAPI('/api/warnings/category-simple');
-                
-                const ctx = document.getElementById('categoryChartCanvas');
-                if (!ctx) return;
-                
-                // 銷毀現有圖表
-                if (categoryChart) {
-                    categoryChart.destroy();
-                }
-                
-                categoryChart = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: data.labels,
-                        datasets: [{
-                            data: data.data,
-                            backgroundColor: [
-                                '#FF6B6B',
-                                '#4ECDC4', 
-                                '#45B7D1',
-                                '#FFA07A',
-                                '#98D8C8',
-                                '#F7DC6F',
-                                '#BB8FCE',
-                                '#85C1E9'
-                            ],
-                            borderWidth: 0,
-                            hoverBorderWidth: 2,
-                            hoverBorderColor: '#fff'
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                                labels: {
-                                    color: '#333',
-                                    padding: 20,
-                                    usePointStyle: true,
-                                    font: {
-                                        size: 12
-                                    }
-                                }
-                            },
-                            tooltip: {
-                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                                titleColor: '#fff',
-                                bodyColor: '#fff',
-                                borderColor: '#667eea',
-                                borderWidth: 1,
-                                cornerRadius: 8,
-                                callbacks: {
-                                    label: function(context) {
-                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                        const percentage = ((context.parsed / total) * 100).toFixed(1);
-                                        return `${context.label}: ${context.parsed} (${percentage}%)`;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                });
-            } catch (error) {
-                console.error('❌ 載入類別分布圖表失敗:', error);
-                APIUtils.showToast('類別分布圖表載入失敗', 'warning', 3000);
-                document.getElementById('warningCategoryChart').innerHTML = '<div style="text-align: center; color: #999; padding: 50px;">載入失敗，請稍後重試</div>';
-            }
-        }
 
         // 每秒更新時間
         setInterval(updateCurrentTime, 1000);
@@ -3780,10 +3570,6 @@
             updateNotificationButton();
             initializeFactorsSection();
             initializeScoreReferenceSection();
-            // 靜態內容及實況不等待主評估成功。
-            scheduleWebcamPreview();
-            loadPhotoCasesCount();
-            loadLocationRecommendations(document.getElementById('predictionType').value);
             for (const id of ['predictionType', 'advanceHours']) {
                 document.getElementById(id).addEventListener('change', () => {
                     predictionSelectionChanged = true;

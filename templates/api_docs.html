@@ -233,15 +233,19 @@
         }
     </style>
     {% include 'nav_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='secondary-pages.css') }}">
 </head>
-<body>
+<body class="home-page secondary-page">
     {% include 'nav_fragment.html' %}
 
     <div class="container">
-        <h1>📋 API 文檔</h1>
-        
-        <p>BurnSky 燒天預測系統提供 RESTful API，讓開發者可以輕鬆整合燒天預測功能到自己的應用中。</p>
+        <header class="page-header">
+            <span class="page-eyebrow">BURNSKY / DEVELOPERS</span>
+            <h1>📋 API 文檔</h1>
+            <p>BurnSky 燒天預測系統提供 RESTful API，讓開發者可以輕鬆整合燒天預測功能到自己的應用中。</p>
+        </header>
 
+        <main class="docs-content">
         <h2>基本資訊</h2>
         <ul>
             <li><strong>Base URL:</strong> <code id="baseUrl">http://localhost:5001</code></li>
@@ -418,6 +422,7 @@ def get_sunset_prediction():
 
         <h2>支援</h2>
         <p>如有 API 使用問題或建議，請聯絡我們。</p>
+        </main>
     </div>
 
     <style>

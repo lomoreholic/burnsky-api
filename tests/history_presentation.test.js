@@ -66,6 +66,12 @@ test('numeric feedback reports absolute error and source counts instead of a man
     assert.match(output, /手動回報 1 筆、相片輔助回報 1 筆/);
     assert.doesNotMatch(output, /88%|準確率.*88/);
 });
+test('feedback database failure is not presented as an empty period', async()=>{
+    const h = harness(async()=>response(report({verified_accuracy:{has_data:false, status:'error', feedback_count:null}})));
+    await h.controller.load();
+    assert.match(text(h.nodes.historyResult), /統計暫時未能取得/);
+    assert.doesNotMatch(text(h.nodes.historyResult), /這個期間暫無可用自報/);
+});
 test('dates remain text and generation-hour groups do not become shooting advice', async()=>{
     const data=report({summary:{total_predictions:1, avg_score:90, high_score_count:1, medium_score_count:0, low_score_count:0, high_score_prediction_rate:100},
         daily_trends:[{date:'<script>alert(1)</script>', avg_score:90, max_score:90, high_score_count:1}],

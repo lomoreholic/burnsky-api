@@ -1,6 +1,7 @@
 """Verified user-feedback persistence and accuracy reporting."""
 
 import sqlite3
+import logging
 from datetime import datetime
 
 from flask import Blueprint, jsonify, request
@@ -10,6 +11,7 @@ from .config import PREDICTION_HISTORY_DB
 
 feedback_bp = Blueprint('feedback', __name__)
 MINIMUM_SAMPLE_SIZE = 10
+logger = logging.getLogger(__name__)
 
 
 def calculate_real_accuracy(days_back=30):
@@ -71,11 +73,12 @@ def calculate_real_accuracy(days_back=30):
             'last_updated': feedbacks[0][2]
         }
     except Exception as error:
-        print(f"❌ 計算準確率錯誤: {error}")
+        logger.warning('Calculating feedback statistics failed: %s', error)
         return {
             'has_data': False,
+            'status': 'error',
             'message': f'計算錯誤: {error}',
-            'feedback_count': 0,
+            'feedback_count': None,
             'is_statistically_ready': False,
             'minimum_sample_size': MINIMUM_SAMPLE_SIZE,
             'period_days': days_back

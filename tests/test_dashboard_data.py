@@ -1,5 +1,6 @@
 """Exercise production handlers without starting the app, scheduler or ML system."""
 import ast
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -8,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, redirect, request
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,6 +78,49 @@ class DashboardDataTests(unittest.TestCase):
         self.assertEqual(len(data['high_impact_warnings']), 1)
         self.assertNotIn('覆蓋全港', data['high_impact_warnings'][0]['message'])
         self.assertNotIn('建議', data['high_impact_warnings'][0]['message'])
+
+    def test_old_new_and_invalid_factors_preserve_actual_readings(self):
+        factors = [
+            {'humidity': 70, 'wind_direction': '東'},
+            {'humidity': {'value': 80}, 'wind_direction': {'value': '東'}},
+            {'humidity_factor': {'forecast_reading': {'value': 90}}},
+            {'humidity_factor': {'current_humidity': {'data': [{'place': '香港天文台', 'value': 60}]}}},
+            {'humidity': None}, {'humidity': 101}, {'humidity': True},
+        ]
+        with closing(sqlite3.connect(self.path)) as conn:
+            for item in factors:
+                conn.execute('INSERT INTO prediction_history VALUES (?, ?, ?, ?)',
+                             (datetime.now(timezone.utc).isoformat(), 80, json.dumps(item), '{}'))
+            conn.execute('INSERT INTO prediction_history VALUES (?, ?, ?, ?)',
+                         (datetime.now(timezone.utc).isoformat(), 80, 'not json', '{}'))
+            conn.commit()
+        data, status = self.call('burnsky_dashboard_data')
+        self.assertEqual(status, 200)
+        self.assertIn('75%', data['insights']['humidity'])
+        self.assertIn('4 筆', data['insights']['humidity'])
+        self.assertIn('東風', data['insights']['wind'])
+
+    def test_feedback_failure_is_not_reported_as_zero(self):
+        self.namespace['calculate_real_accuracy'] = lambda: {'has_data': False, 'status': 'error', 'feedback_count': None}
+        data, status = self.call('burnsky_dashboard_data')
+        self.assertEqual(status, 200)
+        self.assertEqual(data['accuracy']['status'], 'error')
+        self.assertIsNone(data['accuracy']['feedback_count'])
+
+    def test_legacy_dashboard_routes_redirect_to_history(self):
+        tree = ast.parse((ROOT / 'app.py').read_text(encoding='utf-8'))
+        names = ('burnsky_dashboard', 'warning_dashboard_redirect', 'old_warning_dashboard_underscore')
+        nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
+        self.assertEqual(len(nodes), 3)
+        for node in nodes:
+            node.decorator_list = []
+        namespace = {'redirect': redirect}
+        exec(compile(ast.Module(body=nodes, type_ignores=[]), str(ROOT / 'app.py'), 'exec'), namespace)
+        with self.app.test_request_context('/'):
+            for name in names:
+                response = namespace[name]()
+                self.assertEqual(response.status_code, 301)
+                self.assertEqual(response.location, '/prediction-history')
 
     def test_record_time_is_converted_from_sqlite_utc_to_hong_kong(self):
         self.add_prediction(95, '2026-11-14 15:00:00')

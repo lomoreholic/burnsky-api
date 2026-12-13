@@ -822,15 +822,18 @@ class RealTimeWebcamMonitor:
                     'analysis': analysis
                 }
                 
-                if 'sunset_potential' in analysis:
-                    overall_scores.append(analysis['sunset_potential']['score'])
+                potential = analysis.get('sunset_potential', {})
+                score = potential.get('score')
+                if (potential.get('level') in ('excellent', 'good', 'fair', 'poor', 'very_poor')
+                        and isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100):
+                    overall_scores.append(score)
                     
         # 計算整體評分
-        overall_score = np.mean(overall_scores) if overall_scores else 0
+        overall_score = float(np.mean(overall_scores)) if overall_scores else None
         
         return {
             'status': 'success',
-            'overall_sunset_potential': float(overall_score),
+            'overall_sunset_potential': overall_score,
             'webcam_count': len(webcam_data),
             'total_cameras': len(self.fetcher.WEBCAM_LOCATIONS),
             'individual_analyses': analysis_results,

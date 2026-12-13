@@ -21,8 +21,8 @@ AUTO_SAVE_PHOTOS = False  # 預設不自動儲存照片
 PHOTO_RETENTION_DAYS = 30  # 照片保留30天
 
 # 預測歷史數據庫配置
-PREDICTION_HISTORY_DB = 'prediction_history.db'
-HOURLY_SAVE_ENABLED = True  # 啟用每小時自動保存
+PREDICTION_HISTORY_DB = os.getenv('PREDICTION_HISTORY_DB', 'prediction_history.db')
+HOURLY_SAVE_ENABLED = os.getenv('HOURLY_SAVE_ENABLED', 'true').lower() in {'1', 'true', 'yes', 'on'}
 
 # 確保上傳目錄存在
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)

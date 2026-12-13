@@ -173,6 +173,7 @@ function homepageHarness(now) {
     const errors = [];
     const notifications = [];
     const summaries = [];
+    const secondary = [];
     const context = {
         document: { getElementById(id) {
             if (!elements.has(id)) elements.set(id, { value: id === 'predictionType' ? 'sunrise' : '0',
@@ -185,14 +186,28 @@ function homepageHarness(now) {
         updateBurnskyProgress: score => scores.push(score),
         updateAnalysisFactors() {}, updateCurrentWarnings() {}, updateWeatherData() {},
         updateViewingPlan() {},
-        updateAirQualityData() {}, updateAnalysisSummary: summary => summaries.push(summary), loadLocationRecommendations() {},
-        notifyHighPotentialPrediction: data => notifications.push(data), scheduleWebcamPreview() {},
+        updateAirQualityData() {}, updateAnalysisSummary: summary => summaries.push(summary), loadLocationRecommendations: () => secondary.push('locations'),
+        notifyHighPotentialPrediction: data => notifications.push(data), scheduleWebcamPreview: () => secondary.push('webcams'), loadPhotoCasesCount: () => secondary.push('photos'),
         setTimeout() {}, console: { log() {}, error() {} }
     };
     vm.createContext(context);
-    vm.runInContext(`let latestPredictionRequest = 0; let lastSuccessfulPrediction = null; ${html.slice(start, end)}`, context);
-    return { context, elements, requests, scores, errors, notifications, summaries };
+    vm.runInContext(`let latestPredictionRequest = 0; let lastSuccessfulPrediction = null; let secondaryContentStarted = false; ${html.slice(start, end)}`, context);
+    return { context, elements, requests, scores, errors, notifications, summaries, secondary };
 }
+
+test('secondary requests wait for the primary assessment, even when it fails', async () => {
+    const h = homepageHarness();
+    const pending = h.context.loadPrediction();
+    assert.deepEqual(h.secondary, []);
+    h.requests[0].reject(new Error('offline'));
+    assert.equal(await pending, false);
+    assert.deepEqual(h.secondary, ['locations', 'webcams', 'photos']);
+    const retry = h.context.loadPrediction();
+    h.requests[1].resolve({...prediction(), prediction_level:'條件良好'});
+    await retry;
+    assert.equal(h.secondary.filter(item => item === 'webcams').length, 1);
+    assert.equal(h.secondary.filter(item => item === 'photos').length, 1);
+});
 
 test('homepage collapses an out-of-window high score and suppresses its shooting summary and notification', async () => {
     const h = homepageHarness();
@@ -253,7 +268,7 @@ test('first load remains readable and failure offers a retry without inventing a
     const h = homepageHarness();
     const request = h.context.loadPrediction();
     assert.equal(h.elements.get('content').style.display, 'grid');
-    assert.match(h.elements.get('predictionStatusText').textContent, /20秒/);
+    assert.match(h.elements.get('predictionStatusText').textContent, /服務忙碌/);
     h.requests[0].reject(new Error('offline'));
     assert.equal(await request, false);
     assert.equal(h.elements.get('predictionRetry').hidden, false);
@@ -310,6 +325,7 @@ test('API timeout aborts a pending request and releases its timer', async () => 
         }); }
     };
     vm.createContext(context);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../static/home_requests.js'), 'utf8'), context);
     vm.runInContext(`const api = { ${html.slice(start, end)} }; this.fetchAPI = api.fetchAPI;`, context);
     const request = context.fetchAPI('/predict');
     timeout();

@@ -65,7 +65,7 @@
             add(target, 'p', '來自同期提交的用戶評分，包含不同提前時間的預測；不等同提前 3 小時驗證。相片輔助回報亦未經獨立核實。');
             const feedback = data.verified_accuracy;
             if (!feedback?.has_data) {
-                add(target, 'p', feedback?.message?.startsWith('計算錯誤') ? '自報評分統計暫時未能取得，請重試。' : '這個期間暫無可用自報評分；不顯示評分誤差或命中率。');
+                add(target, 'p', feedback?.status === 'error' || feedback?.message?.startsWith('計算錯誤') ? '自報評分統計暫時未能取得，請重試。' : '這個期間暫無可用自報評分；不顯示評分誤差或命中率。');
             } else {
                 add(target, 'p', `自報樣本 ${number(feedback.feedback_count)} 筆；平均絕對評分誤差 ${number(feedback.avg_error)} 分（0–100分制，越低表示越接近自報評分）。`);
                 add(target, 'p', `其中手動回報 ${number(feedback.manual_verified_count)} 筆、相片輔助回報 ${number(feedback.photo_verified_count)} 筆。`);

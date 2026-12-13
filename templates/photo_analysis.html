@@ -212,12 +212,14 @@
         }
     </style>
     {% include 'nav_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='secondary-pages.css') }}">
 </head>
-<body>
+<body class="home-page secondary-page">
     {% include 'nav_fragment.html' %}
 
     <div class="container">
         <div class="header">
+            <span class="page-eyebrow">BURNSKY / PHOTO ANALYSIS</span>
             <h1>🌅 照片色彩與明暗分析</h1>
             <p>按影像像素計算特徵參考，協助比較照片的色調與明暗</p>
         </div>

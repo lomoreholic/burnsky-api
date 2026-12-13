@@ -24,7 +24,7 @@
 .home-jump-nav a:first-child, .home-jump-nav a:hover { color: var(--home-accent); border-color: var(--home-accent); }
 .home-page main.main-card { max-width: none; background: transparent; padding: 0; border: 0; box-shadow: none; backdrop-filter: none; margin: 0; }
 .home-page :is(section, details)[id] { scroll-margin-top: 78px; }
-.home-page #viewingPlan { display: grid; grid-template-columns: minmax(0, 1fr) 30%; gap: 12px 32px; border: 1px solid #e8dfd3; border-radius: 24px; padding: 32px; margin: 0 0 16px; background: #fffaf3; color: var(--home-ink); overflow: hidden; }
+.home-page #viewingPlan { display: grid; grid-template-columns: minmax(0, 1fr) 30%; gap: 12px 32px; border: 1px solid #e8dfd3; border-radius: 24px; padding: 32px; margin: 0 0 16px; background: radial-gradient(ellipse at 95% 0, #f8dcc9 0, transparent 52%), #fffaf3; color: var(--home-ink); overflow: hidden; }
 .plan-copy { min-width: 0; align-self: center; }
 .home-page #viewingPlanTitle { font-size: clamp(23px, 2.8vw, 32px); line-height: 1.35; letter-spacing: -.03em; margin: 4px 0 12px; }
 #viewingPlanTime { font-size: 15px; color: #566165; font-variant-numeric: tabular-nums; }
@@ -50,16 +50,14 @@
 .home-page .refresh-btn:disabled { opacity: .6; cursor: wait; }
 .home-page #viewingPlanButton { background: #a64427; }
 .home-page #viewingPlanButton:hover { background: #883b24; }
-.plan-guidance { margin-top: 16px; color: #5b655e; font-size: 13px; }
-.plan-guidance summary { cursor: pointer; color: #76604c; padding: 5px 0; }
-.plan-guidance p { margin: 10px 0 0; line-height: 1.85; }
+.plan-guidance { margin: 16px 0 0; color: #435b50; font-size: 13px; line-height: 1.85; }
 #viewingPlanReference { grid-column: 1 / -1; color: #71695d; font-size: 12px; padding-top: 16px; border-top: 1px solid #e9e1d5; margin-top: 8px; line-height: 1.8; }
-.sky-scene { position: relative; min-height: 250px; overflow: hidden; border-radius: 80px 80px 16px 16px; background: linear-gradient(180deg, #eddccd, #f9d5ab 66%, #d8cbb5); isolation: isolate; }
-.scene-sun { position: absolute; width: 94px; height: 94px; border-radius: 50%; background: #fff4d6; top: 62px; left: calc(50% - 47px); box-shadow: 0 0 55px 20px #fff3d14a; }
+.sky-scene { position: relative; min-height: 250px; overflow: hidden; border-radius: 80px 80px 16px 16px; background: linear-gradient(180deg, #8b6c81 0%, #d98870 48%, #f6c889 80%); isolation: isolate; }
+.scene-sun { position: absolute; width: 94px; height: 94px; border-radius: 50%; background: #fff4d6; top: 62px; left: calc(50% - 47px); box-shadow: 0 0 65px 24px #fff3d180; }
 .scene-orbit { position: absolute; border: 1px solid #ffffff59; border-radius: 50%; width: 190px; height: 190px; top: 15px; left: calc(50% - 95px); }
 .scene-ridge { position: absolute; width: 180%; height: 130px; border-radius: 50% 50% 0 0; bottom: -20px; }
-.scene-ridge-back { left: -45%; background: #9caaa0; transform: rotate(12deg); }
-.scene-ridge-front { right: -65%; bottom: -55px; background: #506d69; transform: rotate(-17deg); height: 150px; }
+.scene-ridge-back { left: -45%; background: #697d79; transform: rotate(12deg); }
+.scene-ridge-front { right: -65%; bottom: -55px; background: #344f53; transform: rotate(-17deg); height: 150px; }
 .scene-caption { position: absolute; bottom: 20px; left: 0; width: 100%; text-align: center; color: #fffaf0; font-size: 11px; letter-spacing: .14em; }
 .home-page #loading { padding: 10px 14px !important; margin: 0 0 20px !important; border: 1px solid #dce5df; background: #edf2ee !important; border-radius: 9px !important; color: #48635a !important; font-size: 12px; text-align: left; }
 .home-page #loading:has(#predictionRetry:not([hidden])) { background: #fff1dc !important; border-color: #e9c793; color: #704b20 !important; }

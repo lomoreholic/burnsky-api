@@ -41,6 +41,7 @@ test('server validation errors preserve their useful message', async () => {
             json: async () => ({status: 'error', message: 'Unsupported image format'})}),
     };
     vm.createContext(context);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../static/home_requests.js'), 'utf8'), context);
     vm.runInContext(`const APIUtils = {${fetchMethod}}; globalThis.api = APIUtils;`, context);
     await assert.rejects(context.api.fetchAPI('/api/upload-photo'), /Unsupported image format/);
 });

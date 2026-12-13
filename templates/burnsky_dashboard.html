@@ -183,12 +183,14 @@
         }
     </style>
     {% include 'nav_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='secondary-pages.css') }}">
 </head>
-<body>
+<body class="home-page secondary-page">
     {% include 'nav_fragment.html' %}
 
     <div class="container">
         <div class="warning-header">
+            <span class="page-eyebrow">BURNSKY / HISTORY</span>
             <h1>📊 燒天歷史儀表板</h1>
             <p>燒天預測系統 - 歷史預測數據分析與可視化</p>
         </div>
@@ -206,15 +208,15 @@
                 <div class="stat-label">總預測次數</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" style="color: #FF4757;">--</div>
+                <div class="stat-number">--</div>
                 <div class="stat-label">高分預測(≥70)</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" style="color: #FFA502;">--</div>
+                <div class="stat-number">--</div>
                 <div class="stat-label">中分預測(50-69)</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" style="color: #2ED573;" id="verifiedAccuracy">--</div>
+                <div class="stat-number" id="verifiedAccuracy">--</div>
                 <div class="stat-label" id="verifiedAccuracyLabel">真實準確率（等待驗證）</div>
             </div>
         </div>
@@ -408,15 +410,15 @@
                         datasets: [{
                             label: '總預測次數',
                             data: totalCounts,
-                            borderColor: '#FFD700',
-                            backgroundColor: 'rgba(255, 215, 0, 0.1)',
+                            borderColor: '#2f4d54',
+                            backgroundColor: 'rgba(47, 77, 84, 0.1)',
                             fill: true,
                             tension: 0.4
                         }, {
                             label: '高分預測 (≥70)',
                             data: highCounts,
-                            borderColor: '#FF4757',
-                            backgroundColor: 'rgba(255, 71, 87, 0.1)',
+                            borderColor: '#a64427',
+                            backgroundColor: 'rgba(166, 68, 39, 0.1)',
                             fill: false,
                             tension: 0.4
                         }]
@@ -426,18 +428,18 @@
                         maintainAspectRatio: false,
                         plugins: {
                             legend: {
-                                labels: { color: 'white' }
+                                labels: { color: '#253e46' }
                             }
                         },
                         scales: {
                             y: {
                                 beginAtZero: true,
-                                ticks: { color: 'white' },
-                                grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                                ticks: { color: '#617075' },
+                                grid: { color: 'rgba(37, 62, 70, 0.1)' }
                             },
                             x: {
-                                ticks: { color: 'white' },
-                                grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                                ticks: { color: '#617075' },
+                                grid: { color: 'rgba(37, 62, 70, 0.1)' }
                             }
                         }
                     }
@@ -462,7 +464,7 @@
                                 data.statistics.medium_severity || 0,
                                 data.statistics.low_severity || 0
                             ],
-                            backgroundColor: ['#FF4757', '#FFA502', '#2ED573'],
+                            backgroundColor: ['#a64427', '#d39a61', '#72928a'],
                             borderWidth: 2,
                             borderColor: 'white'
                         }]
@@ -474,7 +476,7 @@
                             legend: {
                                 position: 'bottom',
                                 labels: {
-                                    color: 'white',
+                                    color: '#253e46',
                                     padding: 20
                                 }
                             }
@@ -519,7 +521,7 @@
                 const value = insights?.[key];
                 if (typeof value !== 'string' || !value.trim()) continue;
                 const card = document.createElement('div');
-                card.style.cssText = 'background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px;';
+                card.className = 'insight-card';
                 const heading = document.createElement('strong');
                 heading.textContent = title;
                 const description = document.createElement('p');

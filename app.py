@@ -9,6 +9,7 @@ from hko_webcam_fetcher import RealTimeWebcamMonitor, HKOWebcamFetcher, WebcamIm
 from burnsky_case_analyzer import BurnskyCaseAnalyzer
 import numpy as np
 import os
+import logging
 import time
 import schedule
 from dotenv import load_dotenv
@@ -31,6 +32,7 @@ from modules.prediction_comparison import AssessmentStore, build_comparison
 from modules.forecast_verification import ForecastVerification, create_verification_blueprint
 from modules.prediction_quality import require_prediction_inputs
 from modules.scheduler_service import HourlyPredictionScheduler
+from modules.scheduler_monitor import SchedulerMonitor
 from modules.weather_inputs import WeatherInputService
 from modules.cloud_forecast import CloudForecastClient
 from modules.visibility_observations import VisibilityClient
@@ -149,7 +151,7 @@ def init_prediction_history_db():
     
     conn.commit()
     conn.close()
-    print("📊 預測歷史數據庫已初始化")
+    logging.getLogger(__name__).info('Prediction history database initialized')
 
 def save_prediction_to_history(prediction_type, advance_hours, score, factors, weather_data, warnings):
     """保存預測到歷史數據庫"""
@@ -194,10 +196,10 @@ def save_prediction_to_history(prediction_type, advance_hours, score, factors, w
         
         conn.commit()
         conn.close()
-        print(f"💾 已保存預測歷史: {prediction_type} (分數: {score:.1f}, {current_time.strftime('%H:%M')})")
+        logging.getLogger(__name__).info('Prediction history saved: %s', prediction_type)
         return True
     except Exception as e:
-        print(f"❌ 保存預測歷史失敗: {e}")
+        logging.getLogger(__name__).warning('Saving prediction history failed: %s', e)
         return False
 
 def get_season(month):
@@ -2087,7 +2089,7 @@ def cross_check_prediction_with_webcam():
         return jsonify(status='error', message='實況對照暫時未能載入，請稍後重試。'), 503
 
 @app.route("/api/webcam/current", methods=["GET"])
-@flask_cache.cached(timeout=120, query_string=True)  # 2分鐘快取，攝影機狀態變化較快
+@flask_cache.cached(timeout=120, query_string=True, response_filter=lambda response: response.status_code < 500)
 def get_current_webcam_conditions():
     """
     獲取即時攝影機天氣狀況分析
@@ -2104,7 +2106,7 @@ def get_current_webcam_conditions():
         
         # 轉換數據結構以符合前端期望，並添加更多詳細信息
         response_data = {
-            'overall_sunset_potential': conditions.get('overall_sunset_potential', 0),
+            'overall_sunset_potential': conditions.get('overall_sunset_potential'),
             'analysis_status': conditions.get('status', 'unknown'),
             'analysis_time': conditions.get('analysis_time', datetime.now().isoformat()),
             'webcam_data': {}
@@ -2116,35 +2118,45 @@ def get_current_webcam_conditions():
                 analysis = analysis_data.get('analysis', {})
                 sunset_data = analysis.get('sunset_potential', {})
                 factors = sunset_data.get('factors', {})
+                level = sunset_data.get('level', 'unknown')
+                score = sunset_data.get('score')
+                not_applicable = level in ('too_dark', 'night_observation', 'outdated_image')
+                valid_score = (level in ('excellent', 'good', 'fair', 'poor', 'very_poor')
+                               and isinstance(score, (int, float)) and not isinstance(score, bool) and 0 <= score <= 100)
                 
                 response_data['webcam_data'][cam_id] = {
                     'name': analysis_data.get('location', cam_id),
                     'direction': analysis_data.get('direction', 'N/A'),
                     'region': analysis_data.get('region', '其他'),  # 添加地區信息
                     'analysis': {
-                        'sunset_potential': sunset_data.get('score', 0),
-                        'status': 'success' if sunset_data.get('score', 0) > 0 else 'unknown',
-                        'level': sunset_data.get('level', 'unknown'),
+                        'sunset_potential': score if valid_score else None,
+                        'status': 'success' if valid_score else ('not_applicable' if not_applicable else 'error'),
+                        'level': level,
                         'message': sunset_data.get('message', ''),
                         'time_period': sunset_data.get('time_period', 'unknown'),
                         'is_sunset_time': sunset_data.get('is_sunset_time', False),
-                        'color_richness': factors.get('color_richness', 0),
-                        'cloud_coverage': analysis.get('cloud_coverage', 0),
-                        'visibility': factors.get('visibility', 0),
-                        'brightness': factors.get('brightness', 0)
+                        'color_richness': factors.get('color_richness'),
+                        'cloud_coverage': analysis.get('cloud_coverage'),
+                        'visibility': factors.get('visibility'),
+                        'brightness': factors.get('brightness')
                     },
                     'capture_time': analysis_data.get('capture_time', datetime.now().isoformat())
                 }
         
-        return jsonify(response_data)
+        response = jsonify(response_data)
+        if response_data['analysis_status'] != 'success':
+            response.status_code = 503
+        return response
         
     except Exception as e:
-        return jsonify({
-            'overall_sunset_potential': 0,
+        response = jsonify({
+            'overall_sunset_potential': None,
             'analysis_status': 'error',
             'webcam_data': {},
             'error_message': f'攝影機分析失敗: {str(e)}'
-        }), 500
+        })
+        response.status_code = 500
+        return response
 
 @app.route("/api/webcam/image/<location_id>", methods=["GET"])
 def get_webcam_image(location_id):
@@ -2520,13 +2532,13 @@ def contact_page():
 
 @app.route("/burnsky-dashboard")
 def burnsky_dashboard():
-    """燒天歷史分析儀表板頁面"""
-    return render_template('burnsky_dashboard.html')
+    """Redirect the old dashboard to the consolidated history page."""
+    return redirect('/prediction-history', code=301)
 
 @app.route("/warning-dashboard")
 def warning_dashboard_redirect():
     """舊警告台重定向到燒天儀表板"""
-    return redirect("/burnsky-dashboard", code=301)
+    return redirect("/prediction-history", code=301)
 
 @app.route("/test_api.html")
 def test_api():
@@ -2639,14 +2651,27 @@ def burnsky_dashboard_data():
         factors_data = cursor.fetchall()
         
         import json
+        from modules.weather_presentation import number
         humidity_scores = []
         for row in factors_data:
             try:
                 factors = json.loads(row[0]) if row[0] else {}
-                humidity = factors.get('humidity', {}).get('value', 0)
-                if 40 <= humidity <= 100:
+                humidity = factors.get('humidity')
+                if isinstance(humidity, dict):
+                    humidity = humidity.get('value')
+                if humidity is None and isinstance(factors.get('humidity_factor'), dict):
+                    factor = factors['humidity_factor']
+                    reading = factor.get('forecast_reading') or {}
+                    humidity = reading.get('value') if isinstance(reading, dict) else None
+                    current = factor.get('current_humidity')
+                    if humidity is None and isinstance(current, dict):
+                        entries = current.get('data', [])
+                        humidity = next((item.get('value') for item in entries if isinstance(item, dict)
+                                         and item.get('place') == '香港天文台'), None) if isinstance(entries, list) else None
+                humidity = number(humidity)
+                if humidity is not None and 0 <= humidity <= 100:
                     humidity_scores.append(humidity)
-            except:
+            except (TypeError, ValueError, AttributeError):
                 continue
         
         if humidity_scores:
@@ -2660,10 +2685,13 @@ def burnsky_dashboard_data():
         for row in factors_data:
             try:
                 factors = json.loads(row[0]) if row[0] else {}
-                wind_dir = factors.get('wind_direction', {}).get('value', '')
-                if wind_dir:
+                wind_dir = factors.get('wind_direction')
+                if isinstance(wind_dir, dict):
+                    wind_dir = wind_dir.get('value')
+                if isinstance(wind_dir, str) and wind_dir.strip():
+                    wind_dir = wind_dir.strip()
                     wind_directions.append(wind_dir)
-            except:
+            except (TypeError, ValueError, AttributeError):
                 continue
         
         if wind_directions:
@@ -2763,6 +2791,7 @@ def burnsky_dashboard_data():
                 'accuracy': round(accuracy_percentage, 1) if accuracy_percentage is not None else None
             },
             'accuracy': {
+                'status': accuracy_stats.get('status', 'ok'),
                 'verified': accuracy_stats['has_data'],
                 'statistically_ready': accuracy_stats.get('is_statistically_ready', False),
                 'minimum_sample_size': accuracy_stats.get('minimum_sample_size'),
@@ -2839,7 +2868,7 @@ def burnsky_dashboard_data():
 @app.route("/warning_dashboard")
 def old_warning_dashboard_underscore():
     """警告台頁面重定向（兼容下劃線格式）"""
-    return redirect("/burnsky-dashboard", code=301)
+    return redirect("/prediction-history", code=301)
 
 @app.route("/chart-test")
 def chart_test():
@@ -5073,7 +5102,7 @@ initialize_photo_cases()
 
 # 初始化ML案例分析器
 try:
-    case_analyzer = BurnskyCaseAnalyzer()
+    case_analyzer = BurnskyCaseAnalyzer(db_file=PREDICTION_HISTORY_DB)
     case_analyzer.load_or_train_model()
     print("✅ ML燒天預測系統已初始化")
 except Exception as e:
@@ -5188,14 +5217,20 @@ def clear_scheduler_caches():
     clear_prediction_cache()
 
 
+scheduler_monitor = SchedulerMonitor(PREDICTION_HISTORY_DB)
 scheduler = HourlyPredictionScheduler(
     predict=predict_burnsky_core,
     save_prediction=save_prediction_to_history,
     clear_cache=clear_scheduler_caches,
     enabled=HOURLY_SAVE_ENABLED,
-    capture_due=forecast_verification.capture_due
+    capture_due=forecast_verification.capture_due,
+    monitor=scheduler_monitor
 )
 scheduler.start()
+
+@app.route('/api/scheduler-health')
+def scheduler_health():
+    return jsonify(scheduler_monitor.snapshot(enabled=HOURLY_SAVE_ENABLED))
 
 if __name__ == '__main__':
     port = int(os.getenv('PORT', '5001'))

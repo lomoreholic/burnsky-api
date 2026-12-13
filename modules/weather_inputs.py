@@ -1,6 +1,7 @@
 """Prepare immutable-style weather input bundles for prediction services."""
 
 from copy import deepcopy
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
@@ -42,6 +43,13 @@ class WeatherInputService:
         """Return current inputs plus the weather snapshot for the requested horizon."""
         advance_hours = int(advance_hours)
         now = self._now()
+        sources = {'visibility': self._fetch_visibility, 'pressure': self._fetch_pressure,
+                   'air_quality': self._fetch_air_quality, 'cloud': self._fetch_cloud_forecast}
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            futures = {name: executor.submit(fetch) for name, fetch in sources.items() if fetch}
+            return self._prepare(advance_hours, now, futures)
+
+    def _prepare(self, advance_hours, now, futures):
         target_at = now + timedelta(hours=advance_hours)
         observed_weather = deepcopy(self._get_cached_data('weather', self._fetch_weather))
         if not isinstance(observed_weather, dict):
@@ -49,7 +57,7 @@ class WeatherInputService:
         from .visibility_observations import select_visibility
         observed_weather.pop('visibility_observations', None)
         if self._fetch_visibility:
-            visibility = select_visibility(self._fetch_visibility(), now)
+            visibility = select_visibility(futures['visibility'].result(), now)
             if visibility:
                 observed_weather['visibility_observations'] = visibility
         forecast_data = self._get_cached_data('forecast', self._fetch_forecast)
@@ -63,13 +71,13 @@ class WeatherInputService:
         if self._fetch_pressure:
             observed_weather.pop('pressure', None)
             observed_weather.pop('pressure_observation', None)
-            pressure = fresh_observation(self._fetch_pressure(), now, 30)
+            pressure = fresh_observation(futures['pressure'].result(), now, 30)
             if pressure:
                 observed_weather['pressure_observation'] = pressure
                 observed_weather['pressure'] = pressure['value']
         if self._fetch_air_quality:
             observed_weather.pop('air_quality', None)
-            air = fresh_observation(self._fetch_air_quality(), now, 120)
+            air = fresh_observation(futures['air_quality'].result(), now, 120)
             if air:
                 observed_weather['air_quality'] = air
         if advance_hours > 0:
@@ -96,7 +104,7 @@ class WeatherInputService:
         target_weather['cloud_forecast_status'] = 'unavailable'
         if self._fetch_cloud_forecast:
             try:
-                payload = self._fetch_cloud_forecast()
+                payload = futures['cloud'].result()
                 cloud = select_cloud_forecast(payload, target_at, now)
                 hourly = select_hourly_weather(payload, target_at, now) if advance_hours > 0 else None
             except (ValueError, TypeError, KeyError):

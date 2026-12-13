@@ -17,8 +17,21 @@
             <p>了解系統曾經評過幾多分，以及用戶自報結果同預測的差異。</p>
         </header>
         <main class="card">
+            <section id="verificationSection" aria-labelledby="verificationTitle">
+                <h2 id="verificationTitle">預測對照實況</h2>
+                <p>查看日出／日落前約 3 小時保存的預測及用戶自報結果。實況未經獨立核實，並非全港準確率。</p>
+                <p>服務須在預測時間運作；錯過的預測不會事後補造。請只填公共地點，不要提供個人資料。</p>
+                <button type="button" class="btn" id="verificationRefresh">更新對照</button>
+                <p id="verificationStatus" role="status" aria-live="polite">正在讀取留底紀錄。</p>
+                <div id="verificationSummary"></div>
+                <div id="verificationRecords"></div>
+                <p>統計涵蓋最近 200 次留底；未回報和無法判斷不計入實況分母。回報受地點及意願影響。</p>
+                <a href="/#verificationSection">返回首頁查看預測驗證 ↗</a>
+            </section>
+            <hr>
+            <section aria-labelledby="historyTitle">
+            <h2 id="historyTitle">歷史預測分數</h2>
             <p>分數分布只反映系統的歷史評估，並非實際燒天出現率。紀錄包含不同預測提前時間及版本，不適合直接用平均分決定拍攝時段。</p>
-            <a href="/#verificationSection">查看提前 3 小時預測與實況驗證 ↗</a>
             <div class="history-controls">
                 <label for="historyDays">統計期間</label>
                 <select id="historyDays"><option value="7">最近 7 天</option><option value="30" selected>最近 30 天</option><option value="90">最近 90 天</option></select>
@@ -26,9 +39,20 @@
             </div>
             <p id="historyStatus" role="status">正在讀取紀錄。</p>
             <div id="historyResult" class="history-result"></div>
+            </section>
+            <details id="dashboardDetails" class="history-result">
+                <summary>查看全部歷史統計及排程狀態</summary>
+                <p>高分紀錄及月度分布只反映模型評分，不代表實際燒天。</p>
+                <button id="dashboardSummaryRefresh" class="btn" type="button">更新歷史摘要</button>
+                <p id="dashboardSummaryStatus" role="status">展開後載入。</p>
+                <div id="dashboardSummaryResult"></div>
+                <p id="schedulerStatus" role="status">尚未讀取排程狀態。</p>
+            </details>
         </main>
     </div>
     <script src="{{ url_for('static', filename='history_presentation.js') }}"></script>
+    <script src="{{ url_for('static', filename='forecast_verification.js') }}"></script>
+    <script src="{{ url_for('static', filename='dashboard_summary.js') }}"></script>
     {% include 'footer_fragment.html' %}
 </body>
 </html>

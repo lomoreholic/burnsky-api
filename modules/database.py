@@ -1,8 +1,11 @@
 # database.py - 數據庫操作模塊
 
 import sqlite3
+import logging
 from datetime import datetime, timedelta
 from .config import PREDICTION_HISTORY_DB
+
+logger = logging.getLogger(__name__)
 
 def init_prediction_history_db():
     """初始化預測歷史數據庫"""
@@ -52,7 +55,7 @@ def init_prediction_history_db():
 
     conn.commit()
     conn.close()
-    print("📊 預測歷史數據庫已初始化")
+    logger.info('Prediction history database initialized')
 
 def save_prediction_to_history(prediction_type, advance_hours, score, factors, weather_data, warnings):
     """保存預測到歷史數據庫"""
@@ -98,11 +101,11 @@ def save_prediction_to_history(prediction_type, advance_hours, score, factors, w
         prediction_id = cursor.lastrowid
         conn.close()
 
-        print(f"📈 已記錄預測: {prediction_type} (ID: {prediction_id})")
+        logger.info('Prediction saved: %s (ID: %s)', prediction_type, prediction_id)
         return prediction_id
 
     except Exception as e:
-        print(f"⚠️ 保存預測歷史失敗: {e}")
+        logger.warning('Saving prediction history failed: %s', e)
         return None
 
 def get_season(month):

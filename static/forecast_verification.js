@@ -9,6 +9,10 @@
             ` 等待時段結束 ${stats.awaiting_event} 次、時段已完待回報 ${stats.awaiting_report} 次。` +
             ` 命中 ${stats.hits}、錯報 ${stats.false_alarms}、漏報 ${stats.misses}、正確低分 ${stats.correct_negatives}。`;
     }
+    function userMessage(error) {
+        return ['TypeError', 'AbortError', 'TimeoutError'].includes(error?.name)
+            ? '連線暫時不可用，請稍後重試。' : (error?.message || '暫時未能完成，請稍後重試。');
+    }
     function createController(document, fetch) {
         const el = id => document.getElementById(id);
         function add(parent, tag, content) {
@@ -80,7 +84,7 @@
                             location:location.value, confirmed:confirmed.checked})
                     });
                     status.textContent = '實況已保存。'; await load();
-                } catch (error) { status.textContent = error.message; button.disabled = false; }
+                } catch (error) { status.textContent = userMessage(error); button.disabled = false; }
             });
         }
         function render(data) {
@@ -113,14 +117,29 @@
         async function load() {
             if (busy) return;
             busy = true; el('verificationRefresh').disabled = true;
+            el('verificationStatus').textContent = '正在讀取留底紀錄…';
             try { render(await json('/api/verification/three-hour')); }
-            catch (error) { el('verificationStatus').textContent = '未能更新，現有顯示可能過時。' + error.message; }
+            catch (error) { el('verificationStatus').textContent = '未能更新，現有顯示可能過時。請稍後重試。'; }
             finally { busy = false; el('verificationRefresh').disabled = false; }
         }
         el('verificationRefresh').addEventListener('click', load);
         return {load};
     }
-    const api = {summary, createController};
+    function startWhenOpened(details, controller) {
+        let started = false;
+        function start() {
+            if (!details.open || started) return;
+            started = true;
+            controller.load();
+        }
+        details.addEventListener('toggle', start);
+        start();
+    }
+    const api = {summary, createController, startWhenOpened};
     if (typeof module === 'object' && module.exports) module.exports = api;
-    if (root.document?.getElementById('verificationSection')) createController(root.document, root.fetch.bind(root)).load();
+    if (root.document?.getElementById('verificationSection')) {
+        const controller = createController(root.document, root.fetch.bind(root));
+        const details = root.document.getElementById('verificationDetails');
+        if (details) startWhenOpened(details, controller); else controller.load();
+    }
 })(typeof window === 'object' ? window : globalThis);

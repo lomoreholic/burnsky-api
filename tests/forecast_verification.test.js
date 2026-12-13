@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {createController} = require('../static/forecast_verification.js');
+const {createController, startWhenOpened} = require('../static/forecast_verification.js');
 
 function node(tag) {
     return {tag, children:[], textContent:'', style:{}, handlers:{},
@@ -16,6 +16,26 @@ function text(n) { return n.textContent + ' ' + n.children.map(text).join(' '); 
 function all(n) { return [n, ...n.children.flatMap(all)]; }
 function report(records=[]) { return {status:'success', records, by_version:{}, note:'自報，未經核實。'}; }
 function response(data) { return {ok:true, json:async()=>data}; }
+
+test('verification loads only after opening and does not reload when reopened', async()=>{
+    let calls=0;
+    const h=harness(async()=>{calls++; return response(report());});
+    const details=node('details'); details.open=false;
+    startWhenOpened(details, h.controller);
+    assert.equal(calls,0);
+    details.open=true; details.handlers.toggle();
+    assert.equal(calls,1);
+    details.open=false; details.handlers.toggle();
+    details.open=true; details.handlers.toggle();
+    assert.equal(calls,1);
+});
+
+test('network failures do not expose raw browser errors', async()=>{
+    const h=harness(async()=>{throw new TypeError('Failed to fetch');});
+    await h.controller.load();
+    assert.match(h.nodes.verificationStatus.textContent,/請稍後重試/);
+    assert.doesNotMatch(h.nodes.verificationStatus.textContent,/Failed to fetch/);
+});
 function record(state='awaiting_report') {
     return {assessment_id:'a'.repeat(64), lead_minutes:179.5, state,
         prediction:{burnsky_score:71, scoring_method:'v1', prediction_timing:{event_type:'sunrise',
