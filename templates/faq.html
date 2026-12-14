@@ -6,7 +6,7 @@
     <title>常見問題 FAQ | 燒天預測系統 | BurnSky 香港火燒雲預測</title>
     
     <!-- SEO 標籤 -->
-    <meta name="description" content="燒天預測系統常見問題解答，包含燒天現象解釋、預測準確率、最佳拍攝地點、攝影技巧等專業建議。">
+    <meta name="description" content="了解燒天條件指數的限制、拍攝地點選擇和 BurnSky 的使用方式。">
     <meta name="keywords" content="燒天FAQ,火燒雲問題,香港燒天,攝影問題,天氣預測,燒天攝影,日落拍攝">
     <meta name="robots" content="index, follow">
     
@@ -124,6 +124,10 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            width: 100%;
+            border: 0;
+            text-align: left;
+            font-family: inherit;
         }
         
         .faq-question:hover {
@@ -204,49 +208,39 @@
         
         <main>
             <div class="faq-item">
-                <div class="faq-question">❓ 什麼是燒天？</div>
+                <button type="button" class="faq-question" aria-expanded="false">❓ 什麼是燒天？</button>
                 <div class="faq-answer">
-                    燒天是指日出或日落時天空呈現橙紅色火燒般色彩的自然現象。這種現象通常發生在特定的大氣條件下，包括適當的雲層厚度、濕度、空氣品質等因素。燒天是攝影愛好者最喜愛的自然景觀之一，能創造出壯觀的天空色彩。
+                    燒天是指日出或日落附近，天空和雲層呈現橙紅等暖色的現象。雲的位置、陽光路徑及視野遮擋都會影響所見色彩。
                 </div>
             </div>
             
             <div class="faq-item">
-                <div class="faq-question">📊 燒天預測的準確率如何？</div>
+                <button type="button" class="faq-question" aria-expanded="false">📊 燒天預測的準確率如何？</button>
                 <div class="faq-answer">
-                    系統結合香港天文台公開資料和模型分析，評估雲層、濕度、風速、空氣品質指數（AQHI）及溫度等因素，提供綜合評分和詳細分析。我們會以用戶實拍回饋與當時預測作比對；在驗證樣本足夠前，不會宣稱固定準確率，結果應配合現場觀察及官方天氣資訊使用。
+                    目前沒有足夠經獨立核實的資料計算準確率。系統按可用的氣象資料及規則計算條件指數；未來時段的現時空氣質素觀測只供參考，並非未來預報。用戶自報結果可在<a href="/prediction-history">預測紀錄</a>查看，但不能當作全港準確率。
                 </div>
             </div>
             
             <div class="faq-item">
-                <div class="faq-question">📍 香港最佳的燒天拍攝地點在哪裡？</div>
+                <button type="button" class="faq-question" aria-expanded="false">📍 如何選擇拍攝地點？</button>
                 <div class="faq-answer">
-                    <strong>日落拍攝：</strong><br>
-                    • 維多利亞港 - 經典城市天際線<br>
-                    • 太平山頂 - 城市與維港景觀，視野依觀景位置而異<br>
-                    • 青馬大橋觀景台 - 壯觀橋樑景色<br>
-                    • 西環海濱 - 開闊海景<br><br>
-                    
-                    <strong>日出拍攝：</strong><br>
-                    • 石澳 - 東南海岸線<br>
-                    • 獅子山 - 俯瞰九龍景色<br>
-                    • 大東山 - 高山日出<br>
-                    系統會根據當日條件推薦最佳拍攝位置。
+                    先確認日出或日落方向，再比較視野、交通、天氣及回程安全。市區海濱與山上各有取捨，沒有適合所有日子的最佳地點；請查看<a href="/best-locations">地點選擇與安全提示</a>。
                 </div>
             </div>
             
             <div class="faq-item">
-                <div class="faq-question">🕐 如何知道今天會不會有燒天？</div>
+                <button type="button" class="faq-question" aria-expanded="false">🕐 如何知道今天會不會有燒天？</button>
                 <div class="faq-answer">
-                    請查看我們的首頁預測系統，系統每小時更新一次預測結果。我們建議：<br>
+                    請查看首頁顯示的評估時段和資料更新時間。我們建議：<br>
                     • 在日落前2-3小時查看預測<br>
                     • 條件指數達65分或以上時，可配合評估時段及天空實況考慮前往；分數並非發生機率<br>
-                    • 關注雲層厚度和濕度變化<br>
-                    • 留意空氣品質指數(AQHI)影響
+                    • 查看雲量預報、拍攝方向及天空實況<br>
+                    • 出發前留意官方天氣警告；AQHI 是健康風險指標，不是天空透明度
                 </div>
             </div>
             
             <div class="faq-item">
-                <div class="faq-question">📸 拍攝燒天有什麼技巧？</div>
+                <button type="button" class="faq-question" aria-expanded="false">📸 拍攝燒天有什麼技巧？</button>
                 <div class="faq-answer">
                     <strong>拍攝設定：</strong><br>
                     • 使用三腳架確保穩定<br>
@@ -263,25 +257,23 @@
             </div>
             
             <div class="faq-item">
-                <div class="faq-question">🌦️ 哪些天氣條件有利於燒天？</div>
+                <button type="button" class="faq-question" aria-expanded="false">🌦️ 哪些天氣條件有利於燒天？</button>
                 <div class="faq-answer">
                     <strong>理想條件：</strong><br>
                     • 有層次的中高層雲，且朝向太陽的地平線未被厚雲遮住<br>
                     • 沒有明顯霧氣或降雨遮蔽；單看濕度百分比不足以判斷<br>
-                    • 風速輕微至溫和<br>
                     • 空氣能見度良好<br>
                     • 無強烈對流活動<br><br>
                     
                     <strong>不利條件：</strong><br>
                     • 完全晴朗或完全陰霾<br>
                     • 雷暴或強風<br>
-                    • 空氣污染嚴重<br>
-                    • 濕度過低或過高
+                    • 霧、煙霞或降雨遮擋視野
                 </div>
             </div>
             
             <div class="faq-item">
-                <div class="faq-question">⏰ 燒天通常持續多長時間？</div>
+                <button type="button" class="faq-question" aria-expanded="false">⏰ 燒天通常持續多長時間？</button>
                 <div class="faq-answer">
                     明顯色彩可能只有數分鐘，也可能出現多次變化；沒有固定持續時間，會受以下因素影響：<br>
                     • 雲層移動速度<br>
@@ -289,12 +281,12 @@
                     • 太陽角度變化<br>
                     • 濕度條件<br><br>
                     
-                    最佳拍攝時間通常在日落前後30分鐘內，建議提早到達拍攝地點準備。
+                    日出／日落前後可作觀察參考；實際色彩出現時間不固定，請按交通和安全需要預留時間。
                 </div>
             </div>
             
             <div class="faq-item">
-                <div class="faq-question">🔔 如何獲得燒天預警通知？</div>
+                <button type="button" class="faq-question" aria-expanded="false">🔔 如何獲得燒天預警通知？</button>
                 <div class="faq-answer">
                     目前系統提供實時網頁預測，建議您：<br>
                     • 每日定時查看預測結果<br>
@@ -306,23 +298,21 @@
             </div>
             
             <div class="faq-item">
-                <div class="faq-question">🤖 AI預測系統如何運作？</div>
+                <button type="button" class="faq-question" aria-expanded="false">📊 條件指數如何計算？</button>
                 <div class="faq-answer">
                     我們的系統結合多種數據源：<br>
                     • 香港天文台實時氣象數據<br>
                     • MET Norway 分層雲量模型預報（不是現場觀測）<br>
-                    • 空氣品質監測<br>
-                    • 歷史燒天記錄<br>
-                    • 傳統條件規則，以及可用時的機器學習結果<br><br>
+                    • 按可用資料套用條件評分規則<br><br>
                     
-                    系統會綜合分析這些因素，計算燒天條件指數（0–100）並提供詳細解釋。指數並非燒天發生機率；請以畫面所列的香港評估日期及時間為準，日出／日落時間只作參考。
+                    目前機器學習模型未通過真實資料驗證，沒有參與正式評分。指數並非燒天發生機率；請以畫面所列的香港評估日期及時間為準。詳見<a href="/how-it-works">運作原理</a>。
                 </div>
             </div>
             
             <div class="faq-item">
-                <div class="faq-question">📱 有手機App嗎？</div>
+                <button type="button" class="faq-question" aria-expanded="false">📱 有手機App嗎？</button>
                 <div class="faq-answer">
-                    目前我們提供響應式網頁版本，在手機、平板和電腦上都能完美使用。您可以：<br>
+                    目前我們提供適合手機、平板和電腦瀏覽的網頁版本。您可以：<br>
                     • 將網站添加到主屏幕作為快捷方式<br>
                     • 使用書籤功能快速訪問<br>
                     • 享受完整的移動端體驗<br><br>
@@ -345,10 +335,13 @@
             // 默認展開第一個
             if (faqItems.length > 0) {
                 faqItems[0].classList.add('active');
+                faqItems[0].querySelector('.faq-question').setAttribute('aria-expanded', 'true');
             }
             
             faqItems.forEach(item => {
                 const question = item.querySelector('.faq-question');
+                const answer = item.querySelector('.faq-answer');
+                answer.hidden = !item.classList.contains('active');
                 
                 question.addEventListener('click', () => {
                     // 切換當前項目
@@ -363,6 +356,8 @@
                     } else {
                         item.classList.add('active');
                     }
+                    question.setAttribute('aria-expanded', String(!isActive));
+                    answer.hidden = isActive;
                 });
             });
             

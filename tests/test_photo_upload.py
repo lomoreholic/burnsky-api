@@ -77,3 +77,59 @@ def test_invalid_image_does_not_record_case(upload_app):
     assert response.status_code == 400
     assert response.get_json()['message']
     assert recorded == []
+
+
+def test_solid_warm_image_is_not_described_as_verified_burning_sky(upload_app):
+    app, _ = upload_app
+    photo = io.BytesIO()
+    Image.new('RGB', (32, 32), (240, 100, 30)).save(photo, format='PNG')
+    photo.seek(0)
+    response = app.test_client().post('/api/upload-photo', data={
+        'photo': (photo, 'warm.png'), 'visual_rating': '9', 'location': 'Test',
+    })
+    result = response.get_json()
+    assert response.status_code == 200
+    assert '不代表' in result['photo_analysis']['recommendation']
+    assert result['immediate_prediction_update'] is False
+    assert result['contributes_to_ml_training'] is False
+    assert result['ml_training_info']['will_trigger_retrain'] is False
+    advice = ' '.join(result['suggestions']['data_collection_tips'] +
+                      result['suggestions']['ml_improvement_advice'])
+    assert '準確度將' not in advice
+    assert '準確度' not in advice
+
+
+def test_analysis_failure_does_not_save_a_fabricated_score(upload_app, monkeypatch):
+    app, recorded = upload_app
+    scope = app.view_functions['upload_burnsky_photo'].__globals__
+    monkeypatch.setitem(scope, 'analyze_photo_quality',
+                        lambda _: {'quality_score': 5.0, 'error': 'analysis failed'})
+    photo = io.BytesIO()
+    Image.new('RGB', (32, 32), (240, 100, 30)).save(photo, format='PNG')
+    photo.seek(0)
+    response = app.test_client().post('/api/upload-photo', data={
+        'photo': (photo, 'warm.png'), 'visual_rating': '5', 'location': 'Test',
+    })
+    assert response.status_code == 422
+    assert response.get_json()['status'] == 'error'
+    assert recorded == []
+
+
+def test_standalone_analysis_failure_is_not_reported_as_a_score():
+    tree = ast.parse((ROOT / 'app.py').read_text(encoding='utf-8'))
+    node = next(node for node in tree.body
+                if isinstance(node, ast.FunctionDef) and node.name == 'analyze_photo')
+    node.decorator_list = []
+    scope = dict(os=os, io=io, Image=Image, request=request, jsonify=jsonify,
+                 print=lambda *_: None, MAX_FILE_SIZE=16 * 1024 * 1024,
+                 analyze_photo_quality=lambda _: {'quality_score': 5.0, 'error': 'internal'})
+    exec(compile(ast.Module(body=[node], type_ignores=[]), 'app.py', 'exec'), scope)
+    app = Flask(__name__)
+    app.add_url_rule('/api/analyze-photo', view_func=scope['analyze_photo'], methods=['POST'])
+    photo = io.BytesIO()
+    Image.new('RGB', (32, 32), (240, 100, 30)).save(photo, format='PNG')
+    photo.seek(0)
+    response = app.test_client().post('/api/analyze-photo', data={'photo': (photo, 'warm.png')})
+    assert response.status_code == 422
+    assert response.get_json()['success'] is False
+    assert 'ai_score' not in response.get_json()

@@ -969,20 +969,8 @@ def analyze_lighting_quality(pixels):
     }
 
 def generate_photo_recommendation(score, color_analysis, cloud_analysis):
-    """根據分析結果產生建議"""
-    if score >= 8:
-        return "🔥 極佳燒天！顏色濃烈，雲層層次豐富，建議記錄當時天氣條件"
-    elif score >= 6:
-        if color_analysis['intensity'] > 0.7:
-            return "🌅 色彩不錯！雲層可以更豐富一些"
-        elif cloud_analysis['variation'] > 0.7:
-            return "☁️ 雲層層次很好！可以等待更強烈的色彩"
-        else:
-            return "✨ 不錯的燒天，各方面都有改善空間"
-    elif score >= 4:
-        return "🌤️ 普通燒天，建議等待更好的條件"
-    else:
-        return "😐 非燒天條件，建議下次嘗試"
+    """影像特徵規則不識別天空、雲層或實際燒天。"""
+    return "影像特徵指數只反映色彩和明暗規則，不代表已識別燒天或照片品質。"
 
 def record_burnsky_photo_case(date, time, location, weather_conditions, visual_rating, prediction_score=None, photo_analysis=None, saved_path=None):
     """記錄燒天照片案例 - 專注於ML訓練數據收集而非即時校正"""
@@ -3055,6 +3043,8 @@ def analyze_photo():
         
         # 分析照片質量
         photo_analysis = analyze_photo_quality(photo_data)
+        if photo_analysis.get('error'):
+            return jsonify({"success": False, "message": "暫時無法分析照片，請稍後重試或使用另一張圖片。"}), 422
         
         # 獲取用戶評分
         user_rating = int(request.form.get('rating', 5))
@@ -3197,6 +3187,8 @@ def upload_burnsky_photo():
         
         # 分析照片
         photo_analysis = analyze_photo_quality(photo_data)
+        if photo_analysis.get('error'):
+            return jsonify({"status": "error", "message": "暫時無法分析照片，未記錄案例；請稍後重試或使用另一張圖片。"}), 422
         
         # 獲取表單數據
         location = request.form.get('location', '未知地點')
@@ -3282,7 +3274,7 @@ def upload_burnsky_photo():
         
         return jsonify({
             "status": "success",
-            "message": "照片已加入ML訓練數據庫",
+            "message": "照片案例資料已記錄；目前不會即時改變正式預測。",
             "case_id": case_id,
             "photo_analysis": photo_analysis,
             "accuracy_check": accuracy_check,
@@ -3293,12 +3285,13 @@ def upload_burnsky_photo():
                 "pending_training": ml_stats['pending_cases'],
                 "next_retrain_threshold": 10 - ml_stats['pending_cases'],
                 "data_quality_score": ml_stats['avg_quality'],
-                "will_trigger_retrain": ml_stats['pending_cases'] >= 9
+                "will_trigger_retrain": False,
+                "retrain_note": "待處理案例達門檻只會記錄排程請求，不代表模型已訓練或投入正式評分。"
             },
             "saved": saved_path is not None,
             "file_size": f"{file_size / 1024:.1f} KB",
             "immediate_prediction_update": False,  # 不會立即更新預測
-            "contributes_to_ml_training": True,     # 但會貢獻ML訓練
+            "contributes_to_ml_training": False,    # 正式評分未使用機器學習模型
             "suggestions": {
                 "data_collection_tips": get_data_collection_tips(photo_analysis),
                 "ml_improvement_advice": get_ml_improvement_advice(visual_rating, ml_stats)
@@ -3342,36 +3335,13 @@ def get_ml_training_stats():
         }
 
 def get_data_collection_tips(photo_analysis):
-    """提供數據收集建議"""
-    tips = []
-    score = photo_analysis.get('quality_score', 5)
-    
-    if score >= 8:
-        tips.append("🌟 優質訓練數據！這種高品質案例對ML模型很有價值")
-        tips.append("📊 建議記錄當時的詳細天氣條件和拍攝參數")
-    elif score >= 6:
-        tips.append("✅ 良好的訓練樣本，有助於模型學習中等品質燒天")
-        tips.append("🔍 可以嘗試記錄更多環境因素")
-    else:
-        tips.append("📈 普通案例也很重要，幫助模型識別非燒天條件")
-        tips.append("⚡ 這類數據有助於減少false positive預測")
-    
-    return tips
+    """提供不依賴圖片識別結果的紀錄建議。"""
+    return ["可記錄拍攝時間、公共地點、方向及當時預測，方便日後對照。",
+            "影像特徵不能確認當時是否燒天；請保留主觀觀察及其限制。"]
 
 def get_ml_improvement_advice(visual_rating, ml_stats):
-    """提供ML改進建議"""
-    advice = []
-    
-    if ml_stats['total_cases'] < 30:
-        advice.append("🚀 繼續收集更多訓練數據，目標是50+個樣本")
-    
-    if visual_rating >= 7 and ml_stats['avg_quality'] < 6:
-        advice.append("🌅 您的高品質案例將顯著提升模型準確度")
-    
-    if ml_stats['pending_cases'] >= 8:
-        advice.append("🤖 即將觸發模型重新訓練，預測準確度將有所提升")
-    
-    return advice if advice else ["📊 持續提供訓練數據有助於改進預測準確性"]
+    """案例留待研究，不能承諾模型訓練或預測改善。"""
+    return ["案例供研究及對照；目前機器學習模型不參與正式評分。"]
 
 def get_improvement_tips(photo_analysis):
     """根據照片分析提供改進建議"""

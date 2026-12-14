@@ -112,7 +112,7 @@
                     add(card, 'p', '等待目標時段結束，之後可填實況。');
                 } else formFor(card, record);
             });
-            el('verificationStatus').textContent = data.records.length ? data.note : '未有提前三小時留底紀錄。由下一次符合時段的日出／日落開始收集，暫時沒有驗證結果。';
+            el('verificationStatus').textContent = data.records.length ? data.note : '未有提前三小時留底紀錄，暫時沒有驗證結果。服務須在符合時段運作才會收集，錯過的紀錄不會補造。';
         }
         async function load() {
             if (busy) return;

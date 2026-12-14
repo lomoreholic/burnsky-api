@@ -248,11 +248,10 @@
         <main class="docs-content">
         <h2>基本資訊</h2>
         <ul>
-            <li><strong>Base URL:</strong> <code id="baseUrl">http://localhost:5001</code></li>
-            <li><strong>API 版本:</strong> v1</li>
+            <li><strong>Base URL:</strong> <code id="baseUrl">目前網站的網域</code></li>
             <li><strong>回應格式:</strong> JSON</li>
             <li><strong>認證:</strong> 不需要</li>
-            <li><strong>速率限制:</strong> 200 請求/小時（預測類 100/小時）</li>
+            <li><strong>速率限制:</strong> 視部署設定而定；預測端點另有每小時限制。</li>
         </ul>
 
         <h2>🔥 核心 API 端點</h2>
@@ -265,14 +264,14 @@
             <p>圖片上半部暖色像素比例並非燒天評分；光線不足時回傳 null。<code>score_difference</code> 及 <code>accuracy</code> 保持 null。此功能不會補造過去時段的影像。</p>
         </div>
         <p><strong>分數與時間：</strong><code>burnsky_score</code> 是 0–100 的燒天條件指數，並非發生機率。舊欄位 <code>probability</code> 保留為 <code>null</code>，請勿轉換成百分比機率。</p>
-        <p><strong>資料限制：</strong><code>data_quality.status</code> 目前為 <code>limited</code>；缺失因子回傳 null、不補分，總分上限維持150；input_coverage 列出可用因子及權重覆蓋率。ML暫未通過真實資料驗證，ml_score 為 null，實際權重為傳統100%、ML0%。部分可用因子仍屬間接推算，詳見 <code>limitations</code>。這不代表經校準的信心或準確率。缺少主要溫度、濕度或預報文字時，端點回傳 HTTP 503、<code>error: insufficient_prediction_data</code> 及 <code>burnsky_score: null</code>，並於 <code>message</code> 說明原因；不會計分或新增評分紀錄。</p>
+        <p><strong>資料限制：</strong><code>data_quality.status</code> 會因可用資料及預測時距而變；缺失因子回傳 null、不補分，總分上限維持150；input_coverage 列出可用因子及權重覆蓋率。ML暫未通過真實資料驗證，ml_score 為 null，實際權重為傳統100%、ML0%。部分可用因子仍屬間接推算，詳見 <code>limitations</code>。這不代表經校準的信心或準確率。缺少主要溫度、濕度或預報文字時，端點回傳 HTTP 503、<code>error: insufficient_prediction_data</code> 及 <code>burnsky_score: null</code>，並於 <code>message</code> 說明原因；不會計分或新增評分紀錄。</p>
         <p><code>prediction_timing.generated_at</code> 為指數計算時間，<code>evaluated_at</code> 為實際評估時間，均附香港時區偏移。當前條件的兩者相同；推算評估則相差指定小時數。快取回應保留原本計算時間。</p>
         <p><code>prediction_timing.event_at</code> 是評估當日的日出／日落參考時間；<code>window_start</code>、<code>window_end</code> 是前後 30 分鐘參考範圍，並非燒天持續時間。<code>within_reference_window</code> 表示評估時間是否在該範圍內。<code>weather_updated_at</code> 為原始天氣觀測更新時間，未提供時為 <code>null</code>。</p>
 
         <div class="endpoint">
             <h3><span class="method">GET</span> 日落燒天預測</h3>
             <div class="url">GET /predict/sunset?advance_hours=0</div>
-            <p>獲取日落時段的燒天預測資訊，包括評分、天氣因子和拍攝建議。</p>
+            <p>取得日落模式的條件評估，包括評分及天氣因子。預設評估當前時間，並不自動對齊日落。</p>
             
             <h4>查詢參數</h4>
             <table class="param-table">
@@ -286,7 +285,7 @@
                     <td>advance_hours</td>
                     <td>integer</td>
                     <td>否</td>
-                    <td>提前預測小時數 (0-48, 預設: 0)</td>
+                    <td>由目前時間起計的整數小時數（預設 0）</td>
                 </tr>
             </table>
 
@@ -297,40 +296,17 @@
         <div class="endpoint">
             <h3><span class="method">GET</span> 日出燒天預測</h3>
             <div class="url">GET /predict/sunrise?advance_hours=0</div>
-            <p>獲取日出時段的燒天預測資訊。</p>
+            <p>取得日出模式的條件評估；預設評估當前時間，不會自動對齊日出。</p>
             
             <button class="btn" onclick="testAPI('/predict/sunrise?advance_hours=0')">🧪 測試此 API</button>
             <div id="result-/predict/sunrise?advance_hours=0" class="api-result"></div>
         </div>
 
-        <div class="endpoint">
-            <h3><span class="method post">POST</span> ML 燒天預測</h3>
-            <div class="url">POST /api/ml-prediction</div>
-            <p>使用機器學習模型根據自定義天氣參數進行預測。</p>
-            
-            <h4>請求 Body (JSON)</h4>
-            <div class="code-block">{
-  "cloud_coverage": 50,
-  "humidity": 70,
-  "wind_speed": 15,
-  "temperature": 20,
-  "time_of_day": 18
-}</div>
 
-            <button class="btn" onclick="testMLAPI()">🧪 測試此 API</button>
-            <div id="result-ml" class="api-result"></div>
-        </div>
 
         <h2>📊 數據查詢 API</h2>
 
-        <div class="endpoint">
-            <h3><span class="method">GET</span> 天氣數據</h3>
-            <div class="url">GET /api/weather</div>
-            <p>獲取當前天氣數據，包括溫度、濕度、風速等。</p>
-            
-            <button class="btn" onclick="testAPI('/api/weather')">🧪 測試此 API</button>
-            <div id="result-/api/weather" class="api-result"></div>
-        </div>
+
 
         <div class="endpoint">
             <h3><span class="method">GET</span> 最佳拍攝地點</h3>
@@ -343,11 +319,11 @@
 
         <div class="endpoint">
             <h3><span class="method">GET</span> 日出日落時間</h3>
-            <div class="url">GET /api/astronomy</div>
-            <p>獲取當日的日出日落時間、黃金時段等天文數據。</p>
+            <div class="url">GET /api/sun-times</div>
+            <p>取得香港日出、日落及觀賞參考時段。時間來自天文計算，不代表燒天持續時間。</p>
             
-            <button class="btn" onclick="testAPI('/api/astronomy')">🧪 測試此 API</button>
-            <div id="result-/api/astronomy" class="api-result"></div>
+            <button class="btn" onclick="testAPI('/api/sun-times')">🧪 測試此 API</button>
+            <div id="result-/api/sun-times" class="api-result"></div>
         </div>
 
         <h2>📸 照片相關 API</h2>
@@ -364,21 +340,14 @@
         <div class="endpoint">
             <h3><span class="method post">POST</span> 照片分析</h3>
             <div class="url">POST /api/analyze-photo</div>
-            <p>上傳照片進行 AI 分析，獲得燒天品質評分。</p>
+            <p>上傳照片分析暖色及明暗特徵；回傳的規則指數不是燒天識別或專業品質評分。詳見<a href="/photo-analysis">照片分析說明</a>。</p>
             <p><strong>Content-Type:</strong> multipart/form-data</p>
             <p><strong>參數:</strong> photo (file), rating (int 1-10)</p>
         </div>
 
-        <h2>⚠️ 警告台 API</h2>
 
-        <div class="endpoint">
-            <h3><span class="method">GET</span> 警告台數據</h3>
-            <div class="url">GET /api/warning-dashboard-data</div>
-            <p>獲取警告台儀表板所需的統計數據和歷史記錄。</p>
-            
-            <button class="btn" onclick="testAPI('/api/warning-dashboard-data')">🧪 測試此 API</button>
-            <div id="result-/api/warning-dashboard-data" class="api-result"></div>
-        </div>
+
+
 
         <h2>使用範例</h2>
         
@@ -388,8 +357,9 @@ async function getSunsetPrediction() {
   try {
     const response = await fetch('/predict/sunset?advance_hours=0');
     const data = await response.json();
-    console.log('燒天評分:', data.score);
-    console.log('建議:', data.recommendation);
+    if (!response.ok) throw new Error(data.message || `HTTP ${response.status}`);
+    console.log('條件指數:', data.burnsky_score);
+    console.log('評估時間:', data.prediction_timing.evaluated_at);
   } catch (error) {
     console.error('API 錯誤:', error);
   }
@@ -400,18 +370,19 @@ async function getSunsetPrediction() {
 
 def get_sunset_prediction():
     try:
-        response = requests.get('http://localhost:5001/predict/sunset?advance_hours=0')
+        response = requests.get('http://localhost:5000/predict/sunset?advance_hours=0', timeout=30)
+        response.raise_for_status()
         data = response.json()
         return {
-            'score': data['score'],
-            'recommendation': data['recommendation']
+            'score': data['burnsky_score'],
+            'evaluated_at': data['prediction_timing']['evaluated_at']
         }
     except requests.RequestException as e:
         print(f'API 錯誤: {e}')
         return None</div>
 
         <h3>curl</h3>
-        <div class="code-block">curl -X GET "http://localhost:5001/predict/sunset?advance_hours=0"</div>
+        <div class="code-block">curl "http://localhost:5000/predict/sunset?advance_hours=0"</div>
 
         <h2>錯誤處理</h2>
         <p>API 使用標準 HTTP 狀態碼。錯誤回應格式：</p>
@@ -480,53 +451,12 @@ def get_sunset_prediction():
                 const response = await fetch(baseUrl + endpoint);
                 const data = await response.json();
                 
-                resultDiv.innerHTML = `
-                    <p><strong>✅ 狀態:</strong> ${response.status} ${response.statusText}</p>
-                    <p><strong>📦 回應:</strong></p>
-                    <pre>${JSON.stringify(data, null, 2)}</pre>
-                `;
+                resultDiv.textContent = `狀態: ${response.status} ${response.statusText}\n${JSON.stringify(data, null, 2)}`;
             } catch (error) {
-                resultDiv.innerHTML = `
-                    <p><strong>❌ 錯誤:</strong> ${error.message}</p>
-                `;
+                resultDiv.textContent = `請求失敗: ${error.message}`;
             }
         }
         
-        async function testMLAPI() {
-            const resultDiv = document.getElementById('result-ml');
-            
-            resultDiv.innerHTML = '<p>⏳ 正在請求...</p>';
-            resultDiv.classList.add('show');
-            
-            const testData = {
-                cloud_coverage: 50,
-                humidity: 70,
-                wind_speed: 15,
-                temperature: 20,
-                time_of_day: 18
-            };
-            
-            try {
-                const response = await fetch(baseUrl + '/api/ml-prediction', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(testData)
-                });
-                const data = await response.json();
-                
-                resultDiv.innerHTML = `
-                    <p><strong>✅ 狀態:</strong> ${response.status} ${response.statusText}</p>
-                    <p><strong>📦 回應:</strong></p>
-                    <pre>${JSON.stringify(data, null, 2)}</pre>
-                `;
-            } catch (error) {
-                resultDiv.innerHTML = `
-                    <p><strong>❌ 錯誤:</strong> ${error.message}</p>
-                `;
-            }
-        }
     </script>
 
     {% include 'footer_fragment.html' %}

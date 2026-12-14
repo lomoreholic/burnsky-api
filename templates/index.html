@@ -7,7 +7,6 @@
     <!-- SEO 基本標籤 -->
     <title>BurnSky 香港燒天條件與日出日落拍攝參考</title>
     <meta name="description" content="香港燒天預測工具，結合氣象數據與模型分析，提供日出日落火燒雲條件、詳細因子、拍攝建議及地點參考。預測結果配合實際觀察與官方天氣資訊使用。">
-    <meta name="keywords" content="燒天預測,火燒雲,日落,香港天氣,攝影,天空,雲層分析,AI預測,人工智能,天氣預報,BurnSky,維港日落,太平山燒天,香港燒天時間,火燒雲預測app,實時天氣預測,攝影天氣,日落攝影,香港攝影地點,天氣分析,燒天機率">
     <meta name="author" content="BurnSky Team">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="language" content="zh-TW">
@@ -64,7 +63,7 @@
             "name": "BurnSky Team",
             "url": "https://burnsky-api.onrender.com"
         },
-        "keywords": "燒天預測,火燒雲,日落,香港天氣,攝影,AI預測",
+        "keywords": "燒天條件,香港天氣,日出日落,攝影",
         "inLanguage": "zh-TW",
         "isAccessibleForFree": true,
         "potentialAction": {
@@ -1873,16 +1872,16 @@
                 <ul style="padding-left: 20px; margin: 10px 0; text-align: left;">
                     <li><strong>僅供參考：</strong>所有預測結果僅供參考和娛樂用途，不應作為重要決策的唯一依據。</li>
                     <li><strong>數據來源：</strong>預測基於香港天文台公開數據，但天氣變化複雜，實際情況可能有所不同。</li>
-                    <li><strong>技術限制：</strong>機器學習模型和傳統算法都有其局限性，無法保證100%準確性。</li>
+                    <li><strong>技術限制：</strong>目前使用條件評分規則，機器學習模型未參與正式評分；指數不能保證預測結果。</li>
                     <li><strong>個人責任：</strong>用戶應結合實際觀察、官方天氣預報和個人判斷來做決定。</li>
-                    <li><strong>免責條款：</strong>千始創意及系統開發者不對因使用本預測結果而產生的任何直接或間接損失承擔責任。</li>
+                    <li><strong>使用條款：</strong>使用前請參閱<a href="/terms">使用條款</a>，並以現場安全及官方天氣資訊為先。</li>
                 </ul>
                 <p style="text-align: center; margin-top: 15px; font-style: italic;">
                     🌅 享受大自然的美景，但請以安全和實際觀察為先！
                 </p>
                 
                 <p style="text-align: center; margin-top: 10px; font-size: 0.8rem; color: #868e96;">
-                    © {{ CURRENT_YEAR }} 千始創意 | BurnSky 燒天預測系統<br>
+                    © {{ CURRENT_YEAR }} BurnSky 燒天預測系統<br>
                     <a href="/privacy" style="color: #868e96; text-decoration: none; margin: 0 5px;">隱私政策</a> | 
                     <a href="/terms" style="color: #868e96; text-decoration: none; margin: 0 5px;">使用條款</a>
                 </p>
@@ -3060,26 +3059,14 @@
             const improvementTips = Array.isArray(suggestions.improvement_tips)
                 ? suggestions.improvement_tips
                 : (Array.isArray(suggestions.data_collection_tips) ? suggestions.data_collection_tips : []);
-            const nextShootAdvice = typeof suggestions.next_shoot_advice === 'string'
-                ? suggestions.next_shoot_advice : '';
-            
-            let qualityClass = 'success';
-            let qualityIcon = '🔥';
-            if (analysis.quality_score < 4) {
-                qualityClass = 'warning';
-                qualityIcon = '😐';
-            } else if (analysis.quality_score < 7) {
-                qualityClass = 'info';
-                qualityIcon = '✨';
-            }
             
             resultDiv.innerHTML = `
                 <div style="background: white; border: 2px solid #28a745; border-radius: 12px; padding: 20px; margin-top: 20px;">
-                    <h3 style="margin: 0 0 15px 0; color: #28a745;">🔥 燒天預測結果</h3>
+                    <h3 style="margin: 0 0 15px 0; color: #28a745;">相片影像特徵</h3>
                     
                     <!-- 總體評分 -->
                     <div style="text-align: center; margin-bottom: 20px; padding: 15px; background: linear-gradient(135deg, #FFA500 0%, #FF8C00 100%); color: white; border-radius: 8px;">
-                        <h2 style="margin: 0; font-size: 2rem;">${qualityIcon} ${analysis.quality_score.toFixed(1)}/10</h2>
+                        <h2 style="margin: 0; font-size: 2rem;">${analysis.quality_score.toFixed(1)}/10</h2>
                         <p style="margin: 5px 0 0 0; opacity: 0.9;">${analysis.recommendation}</p>
                     </div>
                     
@@ -3094,65 +3081,18 @@
                         </div>
                         ` : ''}
                         
-                        ${analysis.cloud_analysis ? `
-                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #4ecdc4;">
-                            <h4 style="margin: 0 0 10px 0; color: #4ecdc4;">☁️ 雲層分析</h4>
-                            <p style="margin: 5px 0;">變化: ${(analysis.cloud_analysis.variation * 10).toFixed(1)}/10</p>
-                            <p style="margin: 5px 0;">層次: ${(analysis.cloud_analysis.layers * 10).toFixed(1)}/10</p>
-                            <p style="margin: 5px 0;">輪廓: ${(analysis.cloud_analysis.edge_definition * 10).toFixed(1)}/10</p>
-                        </div>
-                        ` : ''}
-                        
-                        ${analysis.lighting_analysis ? `
-                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #feca57;">
-                            <h4 style="margin: 0 0 10px 0; color: #feca57;">💡 光線分析</h4>
-                            <p style="margin: 5px 0;">亮度: ${(analysis.lighting_analysis.brightness * 10).toFixed(1)}/10</p>
-                            <p style="margin: 5px 0;">黃金比例: ${(analysis.lighting_analysis.golden_ratio * 10).toFixed(1)}/10</p>
-                            <p style="margin: 5px 0;">柔和度: ${(analysis.lighting_analysis.softness * 10).toFixed(1)}/10</p>
-                        </div>
-                        ` : ''}
                     </div>
                     
                     <!-- 改進建議 -->
                     ${improvementTips.length > 0 ? `
                     <div style="background: #e7f3ff; padding: 15px; border-radius: 8px; border-left: 4px solid #0066cc; margin-bottom: 15px;">
-                        <h4 style="margin: 0 0 10px 0; color: #0066cc;">💡 改進建議</h4>
+                        <h4 style="margin: 0 0 10px 0; color: #0066cc;">💡 紀錄提示</h4>
                         <ul style="margin: 0; padding-left: 20px;">
                             ${improvementTips.map(tip => `<li style="margin: 5px 0;">${tip}</li>`).join('')}
                         </ul>
                     </div>
                     ` : ''}
                     
-                    <!-- 下次拍攝建議 -->
-                    ${nextShootAdvice ? `<div style="background: #f0f8f0; padding: 15px; border-radius: 8px; border-left: 4px solid #28a745;">
-                        <h4 style="margin: 0 0 10px 0; color: #28a745;">📅 下次拍攝建議</h4>
-                        <p style="margin: 0;">${nextShootAdvice}</p>
-                    </div>` : ''}
-                    
-                    <!-- 用戶反饋區域 -->
-                    <div id="feedbackSection" style="background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin-top: 15px;">
-                        <h4 style="margin: 0 0 10px 0; color: #856404;">📸 實際燒天如何？</h4>
-                        <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #856404;">幫助我們改進預測準確率</p>
-                        <div style="margin-bottom: 10px;">
-                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">實際燒天評分 (0-100)：</label>
-                            <input type="range" id="userRating" min="0" max="100" value="50" 
-                                   style="width: 100%; margin-bottom: 5px;"
-                                   oninput="document.getElementById('ratingValue').textContent = this.value">
-                            <div style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #856404;">
-                                <span id="ratingValue">50</span> 分
-                            </div>
-                        </div>
-                        <div style="margin-bottom: 10px;">
-                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">補充說明（選填）：</label>
-                            <textarea id="feedbackComment" rows="2" 
-                                      style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; resize: vertical;"
-                                      placeholder="例如：實際顏色更豐富、雲層較預期厚..."></textarea>
-                        </div>
-                        <button onclick="submitFeedback(event)" 
-                                style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 1rem; width: 100%;">
-                            ✅ 提交反饋
-                        </button>
-                    </div>
                 </div>
             `;
         }
@@ -3205,7 +3145,7 @@
                 const result = await response.json();
                 
                 if (result.status === 'success') {
-                    APIUtils.showToast('感謝您的反饋！您的貢獻幫助我們改進預測準確率', 'success');
+                    APIUtils.showToast('多謝回報；你的主觀評分已記錄。', 'success');
 
                     
                     // 顯示自報評分差異，避免把 100 減誤差當作命中率。
@@ -3306,8 +3246,8 @@
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <div style="font-size: 24px;">🚀</div>
                     <div>
-                        <div style="font-weight: bold; margin-bottom: 5px;">預測已更新</div>
-                        <div style="font-size: 0.9rem; opacity: 0.9;">新照片案例已加入學習系統，頁面將自動重新載入</div>
+                        <div style="font-weight: bold; margin-bottom: 5px;">已要求更新預測</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;">頁面將重新載入，請核對資料時間。</div>
                     </div>
                 </div>
             `;
