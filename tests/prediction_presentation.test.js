@@ -186,7 +186,7 @@ function homepageHarness(now) {
         updateBurnskyProgress: score => scores.push(score),
         updateAnalysisFactors() {}, updateCurrentWarnings() {}, updateWeatherData() {},
         updateViewingPlan() {},
-        updateAirQualityData() {}, updateAnalysisSummary: summary => summaries.push(summary), loadLocationRecommendations: () => secondary.push('locations'),
+        updateAirQualityData() {}, updateAnalysisSummary: summary => summaries.push(summary),
         notifyHighPotentialPrediction: data => notifications.push(data), scheduleWebcamPreview: () => secondary.push('webcams'), loadPhotoCasesCount: () => secondary.push('photos'),
         setTimeout() {}, console: { log() {}, error() {} }
     };
@@ -201,7 +201,7 @@ test('secondary requests wait for the primary assessment, even when it fails', a
     assert.deepEqual(h.secondary, []);
     h.requests[0].reject(new Error('offline'));
     assert.equal(await pending, false);
-    assert.deepEqual(h.secondary, ['locations', 'webcams', 'photos']);
+    assert.deepEqual(h.secondary, ['webcams', 'photos']);
     const retry = h.context.loadPrediction();
     h.requests[1].resolve({...prediction(), prediction_level:'條件良好'});
     await retry;

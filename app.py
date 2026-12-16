@@ -3871,7 +3871,7 @@ def get_location_recommendations():
             'id': 'victoria-harbour', 'name': '維多利亞港', 'best_time': 'sunset',
             'direction': '西面至西南面', 'transport': '尖沙咀／中環／灣仔地鐵可達',
             'webcam_id': 'HK_HK2', 'webcam_name': '尖沙咀（望向西面）',
-            'season_tip': '秋冬能見度通常較佳，適合拍攝城市天際線。'
+            'season_tip': '出發前請確認能見度和拍攝方向。'
         },
         {
             'id': 'victoria-peak', 'name': '太平山頂', 'best_time': 'sunset',
@@ -3883,13 +3883,13 @@ def get_location_recommendations():
             'id': 'clear-water-bay', 'name': '清水灣', 'best_time': 'sunrise',
             'direction': '東面（日出）／西南面（日落）', 'transport': '由將軍澳轉乘巴士',
             'webcam_id': 'HK_CWA', 'webcam_name': '清水灣（望向東面）',
-            'season_tip': '春夏海面濕度高，出發前先查看能見度和雷暴警告。'
+            'season_tip': '出發前先查看能見度和天氣警告。'
         },
         {
             'id': 'lantau', 'name': '長沙及大嶼山南岸', 'best_time': 'sunset',
             'direction': '西面至西南面', 'transport': '東涌轉乘巴士',
-            'webcam_id': 'HK_CCH', 'webcam_name': '長沙攝影機',
-            'season_tip': '秋季日落方向和海岸線配合較佳，注意回程班次。'
+            'webcam_id': 'HK_CCH', 'webcam_name': '長洲攝影機（非長沙現場）',
+            'season_tip': '請先確認日落方向和回程班次。'
         }
     ]
     matching = [location for location in location_catalog if location['best_time'] == prediction_type]
@@ -3903,23 +3903,28 @@ def get_location_recommendations():
             observation = webcam_data.get(location['webcam_id'], {})
             analysis = observation.get('analysis', {}).get('sunset_potential', {})
             time_period = analysis.get('time_period', 'unknown')
-            score = float(analysis.get('score', 0))
+            raw_score = analysis.get('score')
             is_night = time_period == 'night'
+            score = (float(raw_score) if not is_night
+                     and analysis.get('level') in ('excellent', 'good', 'fair', 'poor', 'very_poor')
+                     and isinstance(raw_score, (int, float)) and not isinstance(raw_score, bool)
+                     and 0 <= raw_score <= 100 else None)
             location['live_observation'] = {
                 'available': bool(observation),
-                'score': score if not is_night else None,
+                'score': score,
                 'time_period': time_period,
                 'captured_at': observation.get('capture_time'),
                 'message': analysis.get('message', '暫無攝影機分析')
             }
-            location['recommendation_score'] = score if not is_night else 0
+            location['recommendation_score'] = score
             if is_night:
                 location['recommendation_reason'] = '目前為夜間，只提供天空觀測；請按拍攝時段和交通安排選擇。'
-            elif observation:
-                location['recommendation_reason'] = f"{location['webcam_name']} 實況評分 {score:.0f} 分。"
+            elif score is not None:
+                location['recommendation_reason'] = f"{location['webcam_name']} 影像規則分數 {score:.0f} 分；不代表拍攝地點實況。"
             else:
                 location['recommendation_reason'] = '暫無對應攝影機實況，按拍攝方向和時段推薦。'
-        locations.sort(key=lambda location: location['recommendation_score'], reverse=True)
+        locations.sort(key=lambda location: (location['recommendation_score'] is not None,
+                                               location['recommendation_score'] or 0), reverse=True)
     except Exception as error:
         logger.warning(f'無法取得地點攝影機實況: {error}')
         for location in locations:
@@ -3930,7 +3935,7 @@ def get_location_recommendations():
                 'captured_at': None,
                 'message': '攝影機實況暫時不可用'
             }
-            location['recommendation_score'] = 0
+            location['recommendation_score'] = None
             location['recommendation_reason'] = '按拍攝方向和時段推薦。'
 
     return jsonify({
@@ -3941,7 +3946,7 @@ def get_location_recommendations():
         'data_freshness': {
             'generated_at': datetime.now().isoformat(),
             'webcam_refresh_minutes': 2,
-            'message': '地點按對應攝影機實況排序，每兩分鐘更新；出發前請同時留意官方天氣警告。'
+            'message': '地點依可用攝影機影像規則分數排序；影像未必代表拍攝地點。資料快取最多兩分鐘，並不保證上游影像每兩分鐘更新。'
         }
     })
 

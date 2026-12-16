@@ -79,9 +79,6 @@
 .home-page .webcam-preview-score { font-size: 11px; opacity: 1; color: #c5d5d9; }
 .home-page #locationSection h2 { font-size: 17px !important; }
 .home-page #locationSection > div:first-child > a { white-space: nowrap; color: #526d66 !important; font-size: 12px !important; }
-.home-page #locationRecommendations article { padding: 14px !important; background: #f7f8f4; border: 1px solid #e9ece3 !important; border-radius: 10px !important; }
-.home-page #locationRecommendations article strong { font-size: 15px; }
-.home-page #locationDataFreshness { line-height: 1.7; font-size: 11px !important; }
 .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; }
 .home-page .section-heading .home-eyebrow { font-size: 10px; margin-bottom: 4px; }
 .home-page .weather-title { font-size: 21px; color: var(--home-ink); margin: 0; text-align: left; }

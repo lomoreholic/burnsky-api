@@ -61,6 +61,16 @@ class TargetTimeTests(unittest.TestCase):
         result = self.predictor(Clock).calculate_advanced_time_factor('sunrise', 3)
         self.assertEqual(result['prediction_time'], '01:30')
 
+    def test_solar_fallback_is_disclosed_without_claiming_burnsky_continues(self):
+        target = datetime(2026, 12, 1, 10, 10, tzinfo=timezone.utc)
+        model = self.predictor(datetime)
+        model.get_sunset_info.return_value = {
+            'sunset': datetime(2026, 12, 1, 18), 'sunset_str': '18:00', 'note': '使用估算時間'}
+        model.get_sunset_info.side_effect = None
+        result = model.calculate_advanced_time_factor('sunset', evaluated_at=target)
+        self.assertIn('使用估算時間', result['description'])
+        self.assertNotIn('燒天持續', result['description'])
+
     def test_scorer_uses_same_target_for_time_and_season(self):
         scorer = isolated_class('unified_scorer.py', 'UnifiedBurnskyScorer')()
         scorer.advanced_predictor.calculate_advanced_time_factor.return_value = {'score': 18}

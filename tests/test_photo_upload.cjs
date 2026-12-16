@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const {test} = require('node:test');
 const html = fs.readFileSync(path.join(__dirname, '../templates/index.html'), 'utf8');
-const renderer = html.match(/        function displayPhotoAnalysisResult\(result\) \{[\s\S]*?(?=        async function loadPhotoCases\()/)[0];
+const renderer = html.match(/        function displayPhotoAnalysisResult\(result\) \{[\s\S]*?(?=        \/\/ 提交用戶反饋)/)[0];
 const fetchMethod = html.match(/            async fetchAPI\(url, options = \{\}\) \{[\s\S]*?(?=            \/\/ 並行載入多個API)/)[0];
 
 test('successful upload renders the actual API suggestions schema', () => {

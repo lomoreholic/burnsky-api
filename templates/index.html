@@ -1698,13 +1698,10 @@
 
                 <section class="main-card" id="locationSection" aria-labelledby="location-recommendations-title" style="margin-top: 20px;">
                     <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px;">
-                        <h2 id="location-recommendations-title" style="color: #333; margin: 0; font-size: 1.25rem;">推薦出發地點</h2>
-                        <a href="/best-locations" style="color: #0066cc; font-size: 0.85rem;">全部地點</a>
+                        <h2 id="location-recommendations-title" style="color: #333; margin: 0; font-size: 1.25rem;">拍攝地點選擇</h2>
+                        <a href="/best-locations" style="color: #0066cc; font-size: 0.85rem;">查看指南</a>
                     </div>
-                    <div id="locationRecommendations" aria-live="polite" style="display: grid; gap: 10px;">
-                        <p style="margin: 0; color: #666;">正在配對拍攝地點...</p>
-                    </div>
-                    <p id="locationDataFreshness" style="margin: 12px 0 0; color: #666; font-size: 0.8rem;"></p>
+                    <p>先比較拍攝方向、視野及回程安排。攝影機影像未必反映拍攝地點的情況；出發前請核對天氣與場地資訊。</p>
                 </section>
 
                 <section class="weather-section" id="weatherSection" aria-labelledby="weather-title">
@@ -1761,8 +1758,8 @@
                 </section>
 
                 <section class="main-card" aria-labelledby="photo-upload-title" style="margin-top: 30px;">
-                    <h2 id="photo-upload-title" style="color: #333; margin: 0 0 10px 0; font-size: 1.4rem;">相片驗證預測</h2>
-                    <p style="margin: 0 0 20px; color: #666;">上傳剛拍攝的照片和您的實際評分，建立可追溯的預測驗證紀錄。</p>
+                    <h2 id="photo-upload-title" style="color: #333; margin: 0 0 10px 0; font-size: 1.4rem;">上傳相片及自報評分</h2>
+                    <p style="margin: 0 0 20px; color: #666;">上傳照片及主觀評分以記錄案例；可選擇額外連結目前預測。照片及評分均未經獨立核實，不能單獨證明預測是否準確。</p>
                     <details class="secondary-details" id="photoUploadDetails"><summary>上傳相片及查看私隱說明</summary>
                     <p id="photoUploadPrivacy" style="line-height: 1.7; color: #495057;">提交會傳送圖片到伺服器分析，並記錄地點、評分、備註及分析特徵作案例研究與模型改進；即使沒有勾選下方驗證選項，仍會記錄案例。公開照片案例 API 只提供數量統計，不展示個別案例資料。請勿提供人像、住址或其他敏感資料。目前預設不保存照片原檔；詳見<a href="/privacy">私隱政策及刪除要求方式</a>。</p>
                     <form id="photoUploadForm" enctype="multipart/form-data" aria-describedby="photoUploadPrivacy">
@@ -1782,7 +1779,7 @@
                         <textarea id="weatherNotes" name="weather_notes" rows="2" placeholder="例如：實際雲層、能見度或顏色變化" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; resize: vertical;"></textarea>
                         <label style="display: flex; gap: 8px; align-items: flex-start; margin: 16px 0; color: #495057;">
                             <input name="confirm_feedback" type="checkbox" value="true">
-                            <span>額外將本次案例及我的評分連結至目前預測，作為實際驗證結果；此選項不控制案例本身的記錄。</span>
+                            <span>額外將本次案例及我的自報評分連結至目前預測，作為對照；此選項不控制案例本身的記錄。</span>
                         </label>
                         <button type="submit" class="refresh-btn">分析並提交相片</button>
                     </form>
@@ -1843,20 +1840,20 @@
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px;">
                 <article style="padding: 16px; background: #fff8ed; border-left: 4px solid #f59e0b; border-radius: 6px;">
                     <h3 style="color: #7c4a03; font-size: 1rem; margin: 0 0 8px;">1. 雲層與天空層次</h3>
-                    <p style="color: #5f4a2b; font-size: 0.9rem; line-height: 1.65; margin: 0;">分析雲量、雲層厚薄和可見度，分辨可能出現色彩的薄雲條件與會遮擋光線的厚雲條件。</p>
+                    <p style="color: #5f4a2b; font-size: 0.9rem; line-height: 1.65; margin: 0;">參考分層雲量預報、降雨及可用的能見度資料；目前不能量度現場雲層厚薄。</p>
                 </article>
                 <article style="padding: 16px; background: #eef8ff; border-left: 4px solid #0284c7; border-radius: 6px;">
                     <h3 style="color: #075985; font-size: 1rem; margin: 0 0 8px;">2. 氣象變化</h3>
-                    <p style="color: #234b62; font-size: 0.9rem; line-height: 1.65; margin: 0;">綜合溫度、濕度、風向風速、降雨和天氣警告，避免只以單一數值推論拍攝效果。</p>
+                    <p style="color: #234b62; font-size: 0.9rem; line-height: 1.65; margin: 0;">按可用的溫度、濕度、風速及降雨等資料套用規則；另請查看官方天氣警告。</p>
                 </article>
                 <article style="padding: 16px; background: #f0fdf4; border-left: 4px solid #16a34a; border-radius: 6px;">
                     <h3 style="color: #166534; font-size: 1rem; margin: 0 0 8px;">3. 拍攝時段與回饋</h3>
-                    <p style="color: #285c39; font-size: 0.9rem; line-height: 1.65; margin: 0;">依日出、日落時間產生不同判讀；用戶相片和實際評分會被記錄為驗證樣本，而非未經驗證的準確率宣稱。</p>
+                    <p style="color: #285c39; font-size: 0.9rem; line-height: 1.65; margin: 0;">依日出、日落時間作條件評估；照片案例可選擇連結自報評分，結果未經獨立核實。</p>
                 </article>
             </div>
             <h3 style="color: #333; font-size: 1.15rem; margin: 0 0 8px;">資料來源與使用限制</h3>
             <p style="color: #555; line-height: 1.8; margin: 0 0 12px;">
-                預測使用香港天文台公開天氣資料及MET Norway分層雲量預報，並在可用時參考即時天空影像及空氣品質資訊。資料會定期更新，但局部雲層、山勢遮擋、海面霧氣及瞬時天氣都可能令現場畫面與預測不同。分數代表拍攝前的條件參考，不是保證；出發前請查看官方天氣警告並以現場安全為先。
+                評分使用香港天文台公開天氣資料及MET Norway分層雲量預報，並按可用情況使用空氣品質資訊；天空影像另供查看，不參與條件評分。資料會定期更新，但局部雲層、山勢遮擋、海面霧氣及瞬時天氣都可能令現場畫面與預測不同。分數代表拍攝前的條件參考，不是保證；出發前請查看官方天氣警告並以現場安全為先。
             </p>
             <p style="margin: 0; color: #555; line-height: 1.8;">
                 想進一步準備行程，可閱讀 <a href="/photography-guide" style="color: #0066cc;">燒天攝影指南</a>、比較 <a href="/best-locations" style="color: #0066cc;">香港拍攝地點</a>，或在 <a href="/faq" style="color: #0066cc;">常見問題</a> 了解分數的使用方式。
@@ -1943,7 +1940,6 @@
         let latestPredictionRequest = 0;
         let lastSuccessfulPrediction = null;
         let predictionSelectionChanged = false;
-        let latestLocationRequest = 0;
         let secondaryContentStarted = false;
         
         /**
@@ -2114,55 +2110,6 @@
         }
 
         let webcamPreviewRequested = false;
-
-        function getFavoriteLocations() {
-            return JSON.parse(localStorage.getItem('favoriteLocations') || '[]');
-        }
-
-        function toggleFavoriteLocation(locationId) {
-            const favorites = getFavoriteLocations();
-            const nextFavorites = favorites.includes(locationId)
-                ? favorites.filter(id => id !== locationId)
-                : [...favorites, locationId];
-            localStorage.setItem('favoriteLocations', JSON.stringify(nextFavorites));
-            loadLocationRecommendations(currentPredictionTypeForCountdown);
-        }
-
-        async function loadLocationRecommendations(predictionType) {
-            const requestId = ++latestLocationRequest;
-            const container = document.getElementById('locationRecommendations');
-            const freshness = document.getElementById('locationDataFreshness');
-            if (!container) return;
-
-            try {
-                const data = await APIUtils.fetchAPI(`/api/locations/recommendations?type=${predictionType}`);
-                if (requestId !== latestLocationRequest) return;
-                const favorites = getFavoriteLocations();
-                container.innerHTML = data.recommendations.map(location => {
-                    const isFavorite = favorites.includes(location.id);
-                    return `
-                        <article style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; text-align: left;">
-                            <div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start;">
-                                <div>
-                                    <strong style="color: #1f2937;">${location.name}</strong>
-                                    <div style="color: #4b5563; font-size: 0.85rem; margin-top: 4px;">${location.best_time === 'sunrise' ? '日出優先' : '日落優先'} · 面向${location.direction}</div>
-                                </div>
-                                <button type="button" onclick="toggleFavoriteLocation('${location.id}')" aria-label="${isFavorite ? '取消收藏' : '收藏'} ${location.name}" title="${isFavorite ? '取消收藏' : '收藏'}" style="border: none; background: transparent; font-size: 1.2rem; cursor: pointer;">${isFavorite ? '★' : '☆'}</button>
-                            </div>
-                            <div style="color: #4b5563; font-size: 0.82rem; margin-top: 8px;">交通：${location.transport}</div>
-                            <div style="color: #4b5563; font-size: 0.82rem; margin-top: 4px;">${data.season}提示：${location.season_tip}</div>
-                            <div style="color: #4b5563; font-size: 0.82rem; margin-top: 4px;">實況：${location.recommendation_reason}</div>
-                            <a href="/webcam-analysis" style="display: inline-block; margin-top: 8px; color: #0066cc; font-size: 0.82rem;">查看 ${location.webcam_name} 實況</a>
-                        </article>`;
-                }).join('') || '<p>暫無地點建議；可<a href="/best-locations">瀏覽拍攝地點</a>。</p>';
-                freshness.textContent = data.data_freshness?.message || '';
-            } catch (error) {
-                if (requestId !== latestLocationRequest) return;
-                console.error('載入地點建議失敗:', error);
-                container.innerHTML = '<p style="margin: 0; color: #666;">暫時未能載入地點建議。可<a href="/best-locations">瀏覽拍攝地點</a>，或<button type="button" onclick="loadLocationRecommendations(document.getElementById(\'predictionType\').value)">重試</button>。</p>';
-                freshness.textContent = '';
-            }
-        }
 
         function updateNotificationButton() {
             const button = document.getElementById('notificationButton');
@@ -2633,7 +2580,6 @@
                 if (data.sun_times) {
                     updateSunCountdown(data.sun_times, data.prediction_type, data.prediction_timing);
                 }
-                loadLocationRecommendations(data.prediction_type);
                 
                 // 保存預測分數以供用戶反饋使用
                 currentPredictedScore = data.burnsky_score;
@@ -2657,7 +2603,6 @@
                 if (requestId !== latestPredictionRequest) return;
                 console.error('❌ 載入預測數據失敗:', error);
                 setPredictionStatus('error', selection, error.predictionReason);
-                if (!lastSuccessfulPrediction) loadLocationRecommendations(predictionType);
                 return false;
             } finally {
                 if (requestId === latestPredictionRequest && !secondaryContentStarted) {
@@ -3022,16 +2967,6 @@
                         console.log('📸 照片僅做分析，未儲存');
                     }
                     
-                    // 顯示預測更新狀態
-                    if (result.prediction_updated) {
-                        showPredictionUpdateNotification();
-                        // 可選：自動重新載入預測
-                        setTimeout(() => {
-                            console.log('🔄 重新載入預測以反映新案例...');
-                            // 這裡可以觸發預測重新載入
-                            window.location.reload(); // 簡單的重新載入方式
-                        }, 2000);
-                    }
                 } else {
                     throw new Error(result.message || '上傳失敗');
                 }
@@ -3097,19 +3032,6 @@
             `;
         }
 
-        async function loadPhotoCases() {
-            try {
-                const result = await APIUtils.fetchAPI('/api/photo-cases');
-                
-                if (result.status === 'success') {
-                    displayPhotoCases(result);
-                }
-            } catch (error) {
-                console.error('❌ 載入照片案例錯誤:', error);
-                APIUtils.showToast('載入照片案例失敗', 'error');
-            }
-        }
-        
         // 提交用戶反饋
         let currentPredictedScore = null;
         let currentPredictionTimestamp = null;
@@ -3191,125 +3113,6 @@
             }
         }
         
-        function displayPhotoCases(result) {
-            const resultDiv = document.getElementById('photoAnalysisResult');
-            
-            resultDiv.style.display = 'block';
-            resultDiv.innerHTML = `
-                <div style="background: white; border: 2px solid #667eea; border-radius: 12px; padding: 20px; margin-top: 20px;">
-                    <h3 style="margin: 0 0 15px 0; color: #667eea;">📋 照片案例統計</h3>
-                    
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 20px;">
-                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
-                            <h4 style="margin: 0 0 10px 0; color: #667eea;">📊 總案例數</h4>
-                            <div style="font-size: 2rem; font-weight: bold; color: #333;">${result.total_cases}</div>
-                        </div>
-                        
-                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
-                            <h4 style="margin: 0 0 10px 0; color: #28a745;">自報評分 ≥ 7／10</h4>
-                            <div style="font-size: 2rem; font-weight: bold; color: #333;">${result.successful_cases || 0}</div>
-                        </div>
-                        
-                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center;">
-                            <h4 style="margin: 0 0 10px 0; color: #ffa500;">核實狀態</h4>
-                            <div style="font-size: 1.5rem; font-weight: bold; color: #333;">未獨立核實</div>
-                        </div>
-                    </div>
-                    
-                    <div style="background: #e7f3ff; padding: 15px; border-radius: 8px; border-left: 4px solid #0066cc;">
-                        <h4 style="margin: 0 0 10px 0; color: #0066cc;">資料限制</h4>
-                        <p style="margin: 0;">數量包括初始化參考案例及用戶提交資料，並非已核實的拍攝成果；高評分數量不代表預測命中率或模型已改善。公開 API 只提供統計，不展示個別案例的地點、備註或分析特徵。</p>
-                    </div>
-                </div>
-            `;
-        }
-
-        function showPredictionUpdateNotification() {
-            // 創建通知元素
-            const notification = document.createElement('div');
-            notification.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                background: linear-gradient(135deg, #FFA500 0%, #FF8C00 100%);
-                color: white;
-                padding: 15px 20px;
-                border-radius: 8px;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-                z-index: 10000;
-                max-width: 300px;
-                animation: slideIn 0.3s ease-out;
-                font-family: inherit;
-            `;
-            
-            notification.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <div style="font-size: 24px;">🚀</div>
-                    <div>
-                        <div style="font-weight: bold; margin-bottom: 5px;">已要求更新預測</div>
-                        <div style="font-size: 0.9rem; opacity: 0.9;">頁面將重新載入，請核對資料時間。</div>
-                    </div>
-                </div>
-            `;
-            
-            document.body.appendChild(notification);
-            
-            // 3秒後移除通知
-            setTimeout(() => {
-                notification.style.animation = 'slideOut 0.3s ease-in forwards';
-                setTimeout(() => {
-                    if (document.body.contains(notification)) {
-                        document.body.removeChild(notification);
-                    }
-                }, 300);
-            }, 3000);
-        }
-
-        async function manualUpdatePrediction() {
-            try {
-                const result = await APIUtils.fetchAPI('/api/prediction/update', {
-                    method: 'POST'
-                });
-                
-                if (result.status === 'success') {
-                    showPredictionUpdateNotification();
-                    console.log(`🚀 手動觸發預測更新: 清除了 ${result.cleared_cache_count} 個快取`);
-                    
-                    // 重新載入預測
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1000);
-                } else {
-                    console.error('預測更新失敗:', result.message);
-                    APIUtils.showToast(`預測更新失敗: ${result.message}`, 'error');
-                }
-            } catch (error) {
-                console.error('❌ 預測更新錯誤:', error);
-                APIUtils.showToast('預測更新失敗，請稍後重試', 'error');
-            }
-        }
-
-        async function checkPredictionStatus() {
-            try {
-                const result = await APIUtils.fetchAPI('/api/prediction/status');
-                
-                if (result.status === 'success') {
-                    const system = result.prediction_system;
-                    console.log(`📊 預測系統狀態:`, {
-                        總案例數: system.total_cases,
-                        快取項目: system.cache_status.total_cache_items,
-                        預測快取: system.cache_status.prediction_cache_items,
-                        學習啟用: system.learning_active
-                    });
-                    return system;
-                }
-            } catch (error) {
-                console.error('❌ 獲取預測狀態錯誤:', error);
-                // 狀態查詢失敗不顯示 Toast，不影響使用者體驗
-            }
-            return null;
-        }
-
         // 初始化詳細分析因子區塊狀態
         function initializeFactorsSection() {
             const grid = document.getElementById('analysisGrid');
