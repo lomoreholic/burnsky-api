@@ -1707,6 +1707,23 @@
                     <p>先比較拍攝方向、視野及回程安排。攝影機影像未必反映拍攝地點的情況；出發前請核對天氣與場地資訊。</p>
                 </section>
 
+                <section class="reading-section" aria-labelledby="reading-title">
+                    <div class="reading-heading">
+                        <div><p class="home-eyebrow">FIELD NOTES</p><h2 id="reading-title">出發前，準備多一點</h2></div>
+                        <p>從拍攝技巧到地點選擇，慢慢準備下一次追光。</p>
+                    </div>
+                    <div class="reading-grid">
+                        <a class="reading-card" href="/photography-guide">
+                            <span class="reading-art reading-art-guide" aria-hidden="true"><span></span></span>
+                            <span class="reading-copy"><span class="reading-kicker">拍攝準備</span><strong>燒天攝影指南</strong><span>了解曝光、拍攝流程與安全準備。</span><span class="reading-link">閱讀指南 <span aria-hidden="true">↗</span></span></span>
+                        </a>
+                        <a class="reading-card" href="/best-locations">
+                            <span class="reading-art reading-art-locations" aria-hidden="true"><span></span></span>
+                            <span class="reading-copy"><span class="reading-kicker">行程規劃</span><strong>香港拍攝地點</strong><span>比較拍攝方向、視野與交通取捨。</span><span class="reading-link">探索地點 <span aria-hidden="true">↗</span></span></span>
+                        </a>
+                    </div>
+                </section>
+
                 <section class="weather-section" id="weatherSection" aria-labelledby="weather-title">
                     <div class="section-heading"><div><p class="home-eyebrow">WEATHER OVERVIEW</p><h2 class="weather-title" id="weather-title">天氣數據</h2></div><span class="section-caption">逐項來源・清楚呈現</span></div>
                     <p id="weatherWarningNotice" class="weather-warning-notice" role="status" hidden>目前有天氣警告；出發前請查看<a href="https://www.hko.gov.hk/tc/wxinfo/currwx/warn.htm" target="_blank" rel="noopener">天文台最新警告</a>。</p>
@@ -1721,7 +1738,7 @@
                     <p class="verification-intro">查看留底預測和用戶自報實況。</p>
                     <a class="verification-history-link" href="/prediction-history#verificationSection">查看預測紀錄及實況回報 ↗</a>
                 </section>
-                <details id="moreHomeTools" class="more-home-tools">
+                <details id="moreHomeTools" class="home-disclosure more-home-tools">
                     <summary>更多工具：預測對照、分析及回報</summary>
                 <section class="main-card" id="comparisonSection" aria-labelledby="comparison-title" style="margin-top:20px;">
                     <h2 id="comparison-title" style="font-size:1.25rem;">預測與實況對照</h2>
@@ -1823,12 +1840,10 @@
                     </details>
                 </section>
                 </details>
-            </div>
-        </main>
-
-        <section class="main-card" aria-labelledby="methodology-title" style="max-width: 900px; margin-top: 30px;">
-            <h2 id="methodology-title" style="color: #333; margin: 0 0 14px; font-size: 1.5rem;">BurnSky 如何判讀燒天條件</h2>
-            <details class="secondary-details"><summary>了解資料來源、判讀方法及限制</summary>
+            <details id="methodologyDetails" class="home-disclosure">
+            <summary>判讀方法：資料來源與限制</summary>
+            <div class="home-disclosure-content">
+            <p>想了解評分規則及資料限制，可閱讀<a href="/how-it-works">完整運作原理</a>。</p>
             <p style="color: #555; line-height: 1.8; margin: 0 0 18px;">
                 燒天不是單靠「雲多或雲少」就能判斷的現象。日出和日落前後，陽光需穿過較長的大氣路徑；當中層至高層雲能反射或散射暖色光、近地面的能見度沒有被厚雲或降雨明顯遮蔽時，天空才較有機會出現紅、橙或粉色層次。本工具把這些可觀察的條件整理為每日的拍攝前判讀，協助攝影者決定是否值得提早到場。
             </p>
@@ -1853,12 +1868,12 @@
             <p style="margin: 0; color: #555; line-height: 1.8;">
                 想進一步準備行程，可閱讀 <a href="/photography-guide" style="color: #0066cc;">燒天攝影指南</a>、比較 <a href="/best-locations" style="color: #0066cc;">香港拍攝地點</a>，或在 <a href="/faq" style="color: #0066cc;">常見問題</a> 了解分數的使用方式。
             </p>
+            </div>
             </details>
-        </section>
-        
-        <!-- 詳細免責聲明 -->
-        <div class="main-card" style="max-width: 800px;">
-            <details class="secondary-details"><summary>使用條款與免責聲明</summary>
+
+            <details id="termsDetails" class="home-disclosure">
+            <summary>使用條款與免責聲明</summary>
+            <div class="home-disclosure-content">
             <div style="color: #6c757d; font-size: 0.9rem; line-height: 1.6;">
                 <p style="text-align: center;"><strong>本燒天預測系統說明：</strong></p>
                 <ul style="padding-left: 20px; margin: 10px 0; text-align: left;">
@@ -1878,8 +1893,10 @@
                     <a href="/terms" style="color: #868e96; text-decoration: none; margin: 0 5px;">使用條款</a>
                 </p>
             </div>
+            </div>
             </details>
-        </div>
+            </div>
+        </main>
     </div>
 
     <script src="{{ url_for('static', filename='prediction_presentation.js') }}"></script>
