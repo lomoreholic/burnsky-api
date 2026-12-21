@@ -1444,7 +1444,7 @@
             <a href="#viewingPlan">觀賞時段</a>
             <a href="#skyCameras">天空實況</a>
             <a href="#locationSection">拍攝地點</a>
-            <a href="#weatherSection">天氣數據</a>
+            <a href="#weatherSection" onclick="document.getElementById('weatherDetails').open = true">天氣數據</a>
         </nav>
         
         <!-- 麵包屑結構化數據 -->
@@ -1477,6 +1477,7 @@
                 <h2 id="viewingPlanTitle">正在查找下一次觀賞時段</h2>
                 <p id="viewingPlanTime">正在取得香港日出／日落時間…</p>
                 <div class="plan-condition" role="status" aria-live="polite" aria-atomic="true">
+                    <div id="viewingPlanSkeleton" class="plan-skeleton" aria-hidden="true" hidden><span></span></div>
                     <div id="viewingPlanScore" class="plan-score" role="meter" aria-label="日落條件指數" aria-valuemin="0" aria-valuemax="100" hidden>
                         <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
                             <circle class="plan-score-track" cx="60" cy="60" r="51" />
@@ -1492,8 +1493,10 @@
                 </div>
                 <div class="plan-actions">
                     <button id="viewingPlanButton" class="refresh-btn" type="button" onclick="assessViewingWindow()">取得觀賞時段條件參考</button>
-                    <a href="/webcam-analysis">查看天空實況 <span aria-hidden="true">↗</span></a>
-                    <a href="/best-locations">揀拍攝地點 <span aria-hidden="true">↗</span></a>
+                    <div class="plan-action-links">
+                        <a href="/webcam-analysis">查看天空實況 <span aria-hidden="true">↗</span></a>
+                        <a href="/best-locations">揀拍攝地點 <span aria-hidden="true">↗</span></a>
+                    </div>
                 </div>
                 <p id="viewingPlanAction" class="plan-guidance">可先查看天空實況，或選好拍攝地點。</p>
                 </div>
@@ -1706,10 +1709,20 @@
 
                 <section class="weather-section" id="weatherSection" aria-labelledby="weather-title">
                     <div class="section-heading"><div><p class="home-eyebrow">WEATHER OVERVIEW</p><h2 class="weather-title" id="weather-title">天氣數據</h2></div><span class="section-caption">逐項來源・清楚呈現</span></div>
+                    <p id="weatherWarningNotice" class="weather-warning-notice" role="status" hidden>目前有天氣警告；出發前請查看<a href="https://www.hko.gov.hk/tc/wxinfo/currwx/warn.htm" target="_blank" rel="noopener">天文台最新警告</a>。</p>
+                    <details class="weather-disclosure" id="weatherDetails"><summary>查看天氣數據及來源</summary>
                     <details class="source-notes"><summary>資料來源與使用說明</summary><p id="weatherSourceSummary">取得資料後會逐項列明來源、更新時間及是否估算。</p></details>
                     <div class="weather-data" id="weatherData" role="region" aria-label="氣象讀數與來源" aria-live="polite"></div>
+                    </details>
                 </section>
 
+                <section class="main-card" id="verificationSection" aria-labelledby="verificationTitle">
+                    <h2 id="verificationTitle">提前 3 小時預測對照</h2>
+                    <p class="verification-intro">查看留底預測和用戶自報實況。</p>
+                    <a class="verification-history-link" href="/prediction-history#verificationSection">查看預測紀錄及實況回報 ↗</a>
+                </section>
+                <details id="moreHomeTools" class="more-home-tools">
+                    <summary>更多工具：預測對照、分析及回報</summary>
                 <section class="main-card" id="comparisonSection" aria-labelledby="comparison-title" style="margin-top:20px;">
                     <h2 id="comparison-title" style="font-size:1.25rem;">預測與實況對照</h2>
                     <details class="secondary-details"><summary>保留評估，查看天空影像</summary>
@@ -1726,23 +1739,6 @@
                     <a href="/webcam-analysis">查看其他攝影機</a>
                     </details>
                 </section>
-                <!-- 天氣數據區域 -->
-                <section class="main-card" id="verificationSection" aria-labelledby="verificationTitle" style="margin-top:20px; color:#333;">
-                    <h2 id="verificationTitle" style="font-size:1.25rem;">提前 3 小時預測驗證</h2>
-                    <p class="verification-intro">查看留底樣本、高分預測的自報實況及分類不符次數。</p>
-                    <a class="verification-history-link" href="/prediction-history">預測紀錄與評分誤差 ↗</a>
-                    <details class="secondary-details" id="verificationDetails"><summary>查看留底紀錄與實況回報</summary>
-                    <p>系統會在日出／日落前約 3 小時自動保留香港區域預測（容許前後 5 分鐘）。服務須當時運作；錯過的預測不會事後補造。</p>
-                    <p>強燒天：朝日出／日落方向見到明顯、成片的橙紅或粉紅雲彩。只有微弱色彩、沒有出現或視線受阻，請分別選擇「微弱／沒有」或「無法判斷」。</p>
-                    <p>實況會公開顯示；地點只填公共地方名稱，毋須填地址或個人資料。每次留底只收一份自報，提交前請核對。</p>
-                    <button type="button" class="refresh-btn" id="verificationRefresh">更新驗證紀錄</button>
-                    <p id="verificationStatus" role="status" aria-live="polite">展開後載入留底紀錄。</p>
-                    <div id="verificationSummary"></div>
-                    <div id="verificationRecords"></div>
-                    <p style="font-size:.85rem; color:#555;">條件指數 ≥70 暫作高分門檻，未經校準。錯報指高分但自報微弱／沒有；漏報指低分但自報明顯燒天。統計涵蓋最近 200 次留底，下面只列最近 12 次紀錄。未回報及無法判斷不計入實況分母。地點及回報意願會影響樣本，不能當作全港準確率或發生機率。</p>
-                    </details>
-                </section>
-
                 <!-- 分析因子區域 -->
                 <section class="main-card" aria-labelledby="factors-title" style="margin-top: 30px;" id="factorsSection">
                     <h2 id="factors-title">📊 影響今次評分嘅主要因素</h2>
@@ -1826,8 +1822,7 @@
                     </div>
                     </details>
                 </section>
-
-
+                </details>
             </div>
         </main>
 
@@ -1892,7 +1887,6 @@
     <script src="{{ url_for('static', filename='home_requests.js') }}"></script>
     <script src="{{ url_for('static', filename='webcam_presentation.js') }}"></script>
     <script defer src="{{ url_for('static', filename='prediction_comparison.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='forecast_verification.js') }}"></script>
     <script>
         // 香港時區處理函數
         // 強制刷新函數 - 清除所有緩存
@@ -2351,6 +2345,8 @@
         function updateViewingPlan() {
             const plan = BurnSkyPresentation.describeViewingPlan(cachedSunTimes, lastSuccessfulPrediction?.data,
                 viewingAssessmentState, new Date(), viewingAssessmentReason);
+            document.getElementById('viewingPlanSkeleton').hidden = !!lastSuccessfulPrediction
+                || !(sunTimesLoading || viewingAssessmentState === 'loading');
             document.getElementById('viewingPlanTitle').textContent = plan.title;
             document.getElementById('viewingPlanTime').textContent = plan.timeLabel;
             document.getElementById('viewingPlanStatus').textContent = plan.hasForecast ? plan.confidence : plan.status;
@@ -2383,8 +2379,7 @@
                 document.getElementById('sunCountdownContainer').style.display = data.sun_times && !sharedAssessment ? 'block' : 'none';
             }
             const button = document.getElementById('viewingPlanButton');
-            button.textContent = sunTimesLoading ? '正在取得觀賞時間…'
-                : viewingAssessmentState === 'loading' ? '正在取得條件參考…' : plan.buttonLabel;
+            button.textContent = sunTimesLoading || viewingAssessmentState === 'loading' ? '更新中…' : plan.buttonLabel;
             button.disabled = sunTimesLoading || viewingAssessmentState === 'loading'
                 || (plan.window !== null && plan.advanceHours === null);
             if (sunTimesLoading && !cachedSunTimes) {
@@ -3209,6 +3204,9 @@
         // 更新當前警告顯示 - 修改為卡片模式添加到天氣數據
         function updateCurrentWarnings(analysisDetails) {
             console.log('🔍 updateCurrentWarnings 被調用', analysisDetails);
+            const warningNotice = document.getElementById('weatherWarningNotice');
+            warningNotice.hidden = !Array.isArray(analysisDetails?.weather_warnings?.detailed_analysis)
+                || analysisDetails.weather_warnings.detailed_analysis.length === 0;
             
             if (!analysisDetails || !analysisDetails.weather_warnings) {
                 console.log('❌ 沒有警告數據');

@@ -60,6 +60,8 @@ test('a usable three-hour forecast labels its horizon without claiming measured 
     const plan = presentation.describeViewingPlan(schedule(), data, 'success', now);
     assert.equal(plan.advanceHours, 3);
     assert.match(plan.status, /95.*短期條件參考.*提前3小時/);
+    assert.doesNotMatch(plan.action, /短期條件參考/); // already shown alongside the score
+    assert.match(plan.referenceNote, /不代表會出現燒天/);
     assert.doesNotMatch(plan.status + plan.action, /可信度/);
     data.advance_hours = 5;
     assert.match(presentation.describeViewingPlan(schedule(), data, 'success', now).confidence, /初步參考.*提前5小時/);
@@ -239,4 +241,37 @@ test('the action card precedes score details and the detailed assessment is init
     assert.match(html, /<details id="assessmentDetails"(?![^>]*\bopen\b)/);
     assert.match(html, /href="\/webcam-analysis"/);
     assert.match(html, /href="\/best-locations"/);
+    assert.match(html, /<details id="moreHomeTools"[^>]*>/);
+    assert.match(html, /<details class="weather-disclosure" id="weatherDetails"[^>]*>/);
+});
+
+test('loading skeleton is shown only while awaiting the first result and never presents an old score', async () => {
+    const h = controllerHarness(at('14:40'));
+    await h.context.initAutoPredictionType();
+    vm.runInContext("viewingAssessmentState = 'loading'; updateViewingPlan();", h.context);
+    assert.equal(h.elements.get('viewingPlanSkeleton').hidden, false);
+    assert.equal(h.elements.get('viewingPlanScore').hidden, true);
+    vm.runInContext("viewingAssessmentState = 'error'; updateViewingPlan();", h.context);
+    assert.equal(h.elements.get('viewingPlanSkeleton').hidden, true);
+    const selected = presentation.getNextViewingWindow(schedule(), at('14:40'));
+    h.context.assessmentData = predictionFor(selected, at('14:40'));
+    vm.runInContext("lastSuccessfulPrediction = {data: assessmentData}; viewingAssessmentState = 'loading'; updateViewingPlan();", h.context);
+    assert.equal(h.elements.get('viewingPlanSkeleton').hidden, true);
+    assert.equal(h.elements.get('viewingPlanScore').hidden, true);
+});
+
+test('active weather warnings stay visible without expanding all weather data', () => {
+    const html = fs.readFileSync('templates/index.html', 'utf8');
+    const start = html.indexOf('        function updateCurrentWarnings(');
+    const end = html.indexOf('        // 初始化燒天指數對照表狀態', start);
+    const nodes = {weatherWarningNotice: {hidden: true}, weatherData: {innerHTML: ''}};
+    const context = {document: {getElementById: id => nodes[id]}, window: {}, console: {log() {}}};
+    vm.createContext(context);
+    vm.runInContext(html.slice(start, end), context);
+    context.updateCurrentWarnings({weather_warnings: {detailed_analysis: [{category: 'rain'}]}});
+    assert.equal(nodes.weatherWarningNotice.hidden, false);
+    context.updateCurrentWarnings({weather_warnings: {detailed_analysis: []}});
+    assert.equal(nodes.weatherWarningNotice.hidden, true);
+    context.updateCurrentWarnings(null);
+    assert.equal(nodes.weatherWarningNotice.hidden, true);
 });

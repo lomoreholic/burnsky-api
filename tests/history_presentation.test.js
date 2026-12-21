@@ -22,10 +22,16 @@ function report(overrides={}) {
         verified_accuracy:{has_data:false}, by_type:{}, daily_trends:[], best_hours:[], ...overrides};
 }
 const response = data => ({ok:true, json:async()=>data});
-test('homepage keeps three-hour verification and moves historical statistics to a linked page', () => {
+test('homepage links to three-hour verification without duplicating its controls', () => {
     const html = fs.readFileSync('templates/index.html', 'utf8');
+    const history = fs.readFileSync('templates/prediction_history.html', 'utf8');
     assert.match(html, /id="verificationSection"/);
-    assert.match(html, /href="\/prediction-history"/);
+    assert.match(html, /href="\/prediction-history#verificationSection"/);
+    assert.doesNotMatch(html, /forecast_verification\.js|id="verificationRecords"/);
+    assert.match(history, /forecast_verification\.js/);
+    assert.match(history, /id="verificationRecords"/);
+    assert.match(history, /實況會公開顯示/);
+    assert.match(history, /未經校準/);
     assert.doesNotMatch(html, /id="burnskyHistorySection"|loadBurnskyOverview|refreshOpenBurnskyHistory|真實準確率/);
 });
 test('empty history shows a real zero without inventing accuracy or shooting recommendations', async()=>{

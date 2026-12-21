@@ -42,8 +42,13 @@
 .plan-score-label { font-size: 17px; font-weight: 700; margin: 0 0 6px; color: #253e46; }
 #viewingPlanStatus { margin: 0; font-size: 13px; font-weight: 600; color: #76563d; }
 .plan-score-note { margin: 8px 0 0; font-size: 11px; color: #617075; }
-.plan-actions { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
-.plan-actions a { color: #465e65; font-size: 13px; text-decoration: none; padding: 8px 0; }
+.plan-skeleton { width: 124px; height: 124px; flex: 0 0 124px; border: 8px solid #eae2d6; border-radius: 50%; display: grid; place-items: center; animation: plan-pulse 1.5s ease-in-out infinite alternate; }
+.plan-skeleton[hidden] { display: none; }
+.plan-skeleton span { width: 48px; height: 12px; border-radius: 8px; background: #eae2d6; }
+@keyframes plan-pulse { to { opacity: .48; } }
+.plan-actions { display: flex; align-items: flex-start; flex-direction: column; gap: 4px; }
+.plan-action-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.plan-actions a { display: inline-flex; align-items: center; min-height: 44px; color: #465e65; font-size: 13px; text-decoration: none; padding: 8px 0; }
 .plan-actions a:hover { text-decoration: underline; }
 .home-page .refresh-btn { border-radius: 9px; background: #2f4d54; color: white; box-shadow: none; border: 1px solid transparent; padding: 10px 16px; font-size: 13px; font-weight: 600; line-height: 1.6; min-height: 42px; margin: 0; }
 .home-page .refresh-btn:hover { background: #243f46; transform: none; box-shadow: 0 3px 10px #253e461c; }
@@ -59,7 +64,7 @@
 .scene-ridge-back { left: -45%; background: #697d79; transform: rotate(12deg); }
 .scene-ridge-front { right: -65%; bottom: -55px; background: #344f53; transform: rotate(-17deg); height: 150px; }
 .scene-caption { position: absolute; bottom: 20px; left: 0; width: 100%; text-align: center; color: #fffaf0; font-size: 11px; letter-spacing: .14em; }
-.home-page #loading { padding: 10px 14px !important; margin: 0 0 20px !important; border: 1px solid #dce5df; background: #edf2ee !important; border-radius: 9px !important; color: #48635a !important; font-size: 12px; text-align: left; }
+.home-page #loading { padding: 0 4px !important; margin: 0 0 16px !important; border: 1px solid transparent; background: transparent !important; color: #617075 !important; font-size: 12px; text-align: left; }
 .home-page #loading:has(#predictionRetry:not([hidden])) { background: #fff1dc !important; border-color: #e9c793; color: #704b20 !important; }
 .home-page #content { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; text-align: left !important; }
 #content > * { grid-column: 1 / -1; min-width: 0; }
@@ -86,13 +91,20 @@
 .source-notes { margin-bottom: 18px; font-size: 12px; color: #536765; }
 .source-notes summary { cursor: pointer; padding: 6px 0; }
 .source-notes p { line-height: 1.8; padding: 12px; background: #f6f8f3; border-radius: 8px; margin-top: 8px; }
+.weather-disclosure > summary, .more-home-tools > summary { cursor: pointer; color: #536d62; font-size: 13px; font-weight: 600; padding: 10px 0; }
+.weather-warning-notice { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: #fff1dc; color: #704b20; font-size: 13px; }
+.weather-warning-notice[hidden] { display: none; }
+.weather-warning-notice a { color: #704b20; font-weight: 600; }
+.weather-disclosure[open] > summary { margin-bottom: 12px; }
+.home-page .more-home-tools { background: #fff; border: 1px solid var(--home-border); border-radius: 16px; padding: 10px 24px; }
+.home-page .more-home-tools > .main-card { max-width: none; margin: 16px 0 !important; padding: 20px; border: 1px solid var(--home-border); border-radius: 12px; box-shadow: none; text-align: left; }
 .home-page .weather-data { max-width: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .home-page .weather-card { text-align: left; padding: 18px; background: #f7f8f4; border: 1px solid #e8ece3; border-radius: 12px; box-shadow: none; color: #4a605b; cursor: auto; }
 .home-page .weather-card:hover, .home-page .weather-card:active { transform: none; box-shadow: none; }
 .home-page .weather-label { font-size: 12px; font-weight: 600; color: #576960; margin-bottom: 8px; }
 .home-page .weather-value { font-size: 26px !important; font-weight: 650; letter-spacing: -.03em; color: #263f47; margin-bottom: 12px; overflow-wrap: anywhere; }
 .home-page .weather-card p { color: #5c6e64; font-size: 11px !important; line-height: 1.7 !important; }
-.home-page #comparisonSection, .home-page #verificationSection { grid-column: span 6; align-self: stretch; }
+.home-page #comparisonSection, .home-page #verificationSection { align-self: stretch; }
 .home-page :is(#comparisonSection, #verificationSection) h2 { font-size: 17px !important; color: var(--home-ink); margin-bottom: 8px; }
 .secondary-details { font-size: 13px; color: #586969; }
 .secondary-details > summary { cursor: pointer; padding: 7px 0; color: #536d62; }
@@ -148,10 +160,12 @@
     #viewingPlanTime { font-size: 13px; line-height: 1.8; }
     .plan-condition { gap: 15px; margin: 18px 0; }
     .plan-score { width: 104px; height: 104px; flex-basis: 104px; }
+    .plan-skeleton { width: 104px; height: 104px; flex-basis: 104px; }
     .plan-score-number strong { font-size: 37px; }
     .plan-score-label { font-size: 15px; }
     #viewingPlanStatus { font-size: 12px; }
     .plan-actions { gap: 8px 20px; }
+    .plan-action-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
     .home-page #viewingPlanButton { width: 100%; padding: 12px; }
     .plan-actions a { font-size: 12px; }
     .plan-guidance { margin-top: 8px; font-size: 12px; }

@@ -20,13 +20,15 @@
             <section id="verificationSection" aria-labelledby="verificationTitle">
                 <h2 id="verificationTitle">預測對照實況</h2>
                 <p>查看日出／日落前約 3 小時保存的預測及用戶自報結果。實況未經獨立核實，並非全港準確率。</p>
-                <p>服務須在預測時間運作；錯過的預測不會事後補造。請只填公共地點，不要提供個人資料。</p>
+                <p>預測留底容許前後 5 分鐘；服務須當時運作，錯過的預測不會事後補造。</p>
+                <p>「明顯燒天」指朝日出／日落方向見到明顯、成片的橙紅或粉紅雲彩；微弱或沒有色彩、視線受阻，請分別選擇「微弱／沒有」或「無法判斷」。</p>
+                <p>實況會公開顯示；請只填公共地點，不要提供個人資料。每次留底只收一份自報，提交前請核對。</p>
                 <button type="button" class="btn" id="verificationRefresh">更新對照</button>
                 <p id="verificationStatus" role="status" aria-live="polite">正在讀取留底紀錄。</p>
                 <div id="verificationSummary"></div>
                 <div id="verificationRecords"></div>
-                <p>統計涵蓋最近 200 次留底；未回報和無法判斷不計入實況分母。回報受地點及意願影響。</p>
-                <a href="/#verificationSection">返回首頁查看預測驗證 ↗</a>
+                <p>條件指數 ≥70 暫作高分門檻，未經校準。錯報指高分但自報微弱／沒有；漏報指低分但自報明顯燒天。統計涵蓋最近 200 次留底，只列最近 12 次紀錄；未回報和無法判斷不計入實況分母。回報受地點及意願影響，不能當作全港準確率或發生機率。</p>
+                <a href="/#verificationSection">返回首頁 ↗</a>
             </section>
             <hr>
             <section aria-labelledby="historyTitle">

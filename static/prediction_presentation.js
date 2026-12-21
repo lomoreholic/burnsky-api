@@ -47,7 +47,7 @@
         return label + (incomplete ? ' · 部分氣象資料未齊' : '');
     }
 
-    function predictionAdvice(data) {
+    function predictionAdvice(data, compact = false) {
         const score = data.burnsky_score;
         const range = scoreSensitivity(data);
         const missing = data.data_quality?.input_coverage?.missing_factors
@@ -59,7 +59,7 @@
             : score >= 65 ? '條件較有利，可安排出發或準備拍攝。'
             : score >= 45 ? '條件一般，可先準備器材及路線，出發前再更新。'
             : '目前條件偏低，暫不建議專程出發，可繼續留意更新。';
-        return `${advice}${referenceStatus(data)}；請核對天空實況及官方天氣警告，分數不保證出現燒天。`;
+        return compact ? advice : `${advice}${referenceStatus(data)}；請核對天空實況及官方天氣警告，分數不保證出現燒天。`;
     }
 
     function describePrediction(data, now = new Date()) {
@@ -185,7 +185,7 @@
             title: `${inWindow ? '進行中的' : '下一次'}${name}觀賞參考`,
             timeLabel: `${formatHongKongDateTime(window.window_start)} 至 ${formatHongKongDateTime(window.window_end)}（香港時間）`,
             referenceNote: `${name}：${formatHongKongDateTime(window.event_at)}（香港時間） · ${window.method === 'monthly_table' ? '月度時間表近似值' : '天文時間計算'}。前後30分鐘只作觀賞時間參考，不代表會出現燒天。`,
-            status, action: `${hasForecast ? predictionAdvice(data) : '取得此時段預測後可查看條件指數及出發參考。'}選好望向${direction}的位置。${recheck}`,
+            status, action: `${hasForecast ? predictionAdvice(data, true) : '取得此時段預測後可查看條件指數及出發參考。'}選好望向${direction}的位置。${recheck}`,
             buttonLabel: matched ? '更新此時段條件參考' : '取得此時段條件參考'};
     }
 
