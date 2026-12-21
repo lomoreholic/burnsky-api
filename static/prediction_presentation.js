@@ -44,7 +44,7 @@
             || data.unified_analysis?.input_coverage?.missing_factors
             || data.score_sensitivity?.missing_factors || [];
         const incomplete = missing.length > 0 || (data.data_quality?.status === 'limited' && hours <= 3);
-        return label + (incomplete ? ' · 部分氣象資料未齊' : '');
+        return label + (incomplete ? ' · 部分資料未齊' : '');
     }
 
     function predictionAdvice(data, compact = false) {
@@ -55,7 +55,8 @@
         const ambiguous = range ? range.missing_factors.length > 0
             && ((score < 45 && range.upper >= 45) || (score < 65 && range.upper >= 65))
             : missing.length > 0;
-        const advice = ambiguous ? '現有分數受缺失資料影響，未足以單憑低分決定是否出發；可先準備路線，再核對天空實況及更新。'
+        const advice = ambiguous ? (compact ? '建議結合實況判斷，不宜只憑分數決定。'
+            : '現有分數受缺失資料影響，未足以單憑低分決定是否出發；可先準備路線，再核對天空實況及更新。')
             : score >= 65 ? '條件較有利，可安排出發或準備拍攝。'
             : score >= 45 ? '條件一般，可先準備器材及路線，出發前再更新。'
             : '目前條件偏低，暫不建議專程出發，可繼續留意更新。';

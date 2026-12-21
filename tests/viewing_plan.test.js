@@ -82,8 +82,8 @@ test('missing factors crossing an advice threshold do not become a bad-weather v
     data.score_sensitivity = {kind:'missing_factor_scenarios', lower:36, upper:54,
         weighted_coverage_percent:82, missing_factors:['pressure', 'uv', 'air_quality']};
     const plan = presentation.describeViewingPlan(schedule(), data, 'success', now);
-    assert.match(plan.action, /未足以單憑低分/);
-    assert.match(plan.confidence, /部分氣象資料未齊/);
+    assert.match(plan.action, /不宜只憑分數決定/);
+    assert.match(plan.confidence, /部分資料未齊/);
     assert.doesNotMatch(plan.action, /不建議專程/);
     assert.match(presentation.describeScoreCoverage(data), /36.0–54.0/);
     assert.match(presentation.describeScoreCoverage(data), /不是機率、可信區間/);
@@ -91,7 +91,7 @@ test('missing factors crossing an advice threshold do not become a bad-weather v
     assert.match(presentation.describeViewingPlan(schedule(), data, 'success', now).action, /目前條件偏低/);
     delete data.score_sensitivity;
     data.data_quality.input_coverage = {missing_factors:['pressure']};
-    assert.match(presentation.describeViewingPlan(schedule(), data, 'success', now).action, /未足以單憑低分/);
+    assert.match(presentation.describeViewingPlan(schedule(), data, 'success', now).action, /不宜只憑分數決定/);
     assert.match(presentation.describeScoreCoverage(data), /未提供/);
 });
 
